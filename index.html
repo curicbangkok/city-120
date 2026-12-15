@@ -1,0 +1,1552 @@
+<!DOCTYPE html>
+<html lang="ko" data-font="medium">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>City 120</title>
+<style>
+  :root{
+    --bar-h:44px;
+    --ocean:#0e1822;
+    --ink:#1d1d1f;
+    --glass:rgba(246,246,248,.86);
+    --accent:#e0574f;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html[data-font="small"]{font-size:14px}
+  html[data-font="medium"]{font-size:16px}
+  html[data-font="large"]{font-size:19px}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic","Apple SD Gothic Neo",sans-serif;
+    background:var(--ocean);color:#fff;height:100vh;overflow:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  button{font:inherit;cursor:pointer;border:none;background:none;color:inherit}
+  button:focus-visible,[tabindex]:focus-visible{outline:2px solid #4da3ff;outline-offset:2px;border-radius:6px}
+
+  /* ---------- macOS-style system bar ---------- */
+  #menubar{
+    position:relative;height:var(--bar-h);display:flex;align-items:center;justify-content:space-between;
+    padding:0 .9rem;background:var(--glass);-webkit-backdrop-filter:saturate(1.6) blur(22px);
+    backdrop-filter:saturate(1.6) blur(22px);color:var(--ink);z-index:60;
+    border-bottom:1px solid rgba(0,0,0,.12);user-select:none;
+  }
+  #langBtn{
+    display:flex;align-items:baseline;gap:0;padding:.28rem .55rem;border-radius:7px;line-height:1;
+  }
+  #langBtn:hover{background:rgba(0,0,0,.08)}
+  #langBtn .en{font-family:Georgia,"Times New Roman",serif;font-size:1.15rem;font-weight:600}
+  #langBtn .ko overlap{font-size:1.05rem;font-weight:600}
+  #langBtn .ko{font-size:1.05rem;font-weight:600;margin-left:-.32em;text-shadow:0 0 0 #fff}
+  #brandBtn{
+    position:absolute;left:50%;transform:translateX(-50%);
+    font-size:1.02rem;font-weight:700;letter-spacing:.02em;padding:.3rem .8rem;border-radius:7px;
+  }
+  #brandBtn:hover{background:rgba(0,0,0,.08)}
+  #searchBtn{
+    position:absolute;right:.9rem;top:50%;transform:translateY(-50%);
+    width:1.9rem;height:1.9rem;border-radius:50%;background:#000;color:#fff;
+    display:flex;align-items:center;justify-content:center;
+  }
+  #searchBtn:hover{background:#2c2c2e}
+  #searchBtn svg{width:1rem;height:1rem;display:block}
+  #searchPop{
+    position:absolute;top:calc(var(--bar-h) + 6px);right:.7rem;width:21rem;max-width:calc(100vw - 1.4rem);
+    z-index:75;background:rgba(250,250,252,.96);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);
+    color:var(--ink);border-radius:14px;border:1px solid rgba(0,0,0,.14);
+    box-shadow:0 18px 50px rgba(0,0,0,.45);padding:.7rem;display:none;
+  }
+  #searchPop.open{display:block}
+  #searchPop .sHead{display:flex;gap:.4rem;align-items:center}
+  #searchInput{
+    flex:1;min-width:0;font:inherit;font-size:.92rem;padding:.42rem .6rem;border-radius:9px;
+    border:1px solid #c9c9cf;background:#fff;color:var(--ink);
+  }
+  #searchClose{
+    flex:none;width:1.9rem;height:1.9rem;border-radius:50%;border:1.4px solid rgba(0,0,0,.35);
+    display:flex;align-items:center;justify-content:center;font-size:.78rem;color:var(--ink);
+  }
+  #searchClose:hover{background:rgba(0,0,0,.08)}
+  #searchResults{margin-top:.5rem;max-height:16rem;overflow-y:auto}
+  #searchResults button{
+    display:flex;justify-content:space-between;gap:.6rem;width:100%;text-align:left;
+    padding:.45rem .5rem;border-radius:8px;font-size:.88rem;color:var(--ink);
+  }
+  #searchResults button:hover{background:rgba(0,0,0,.08)}
+  #searchResults .sc{color:#6e6e73;font-size:.8rem;flex:none}
+  #searchResults .empty{font-size:.84rem;color:#6e6e73;padding:.4rem .5rem}
+
+  /* language / font popover */
+  #langPop{
+    position:absolute;top:calc(var(--bar-h) + 6px);left:.7rem;width:15.5rem;z-index:70;
+    background:rgba(250,250,252,.94);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);
+    color:var(--ink);border-radius:14px;border:1px solid rgba(0,0,0,.14);
+    box-shadow:0 18px 50px rgba(0,0,0,.45);padding:.9rem 1rem;display:none;
+  }
+  #langPop.open{display:block}
+  #langPop h4{font-size:.78rem;color:#6e6e73;font-weight:600;margin:.35rem 0 .5rem}
+  #langPop h4:first-child{margin-top:0}
+  .seg{display:flex;flex-wrap:wrap;background:rgba(120,120,128,.18);border-radius:9px;padding:2px}
+  .seg button{flex:1 1 30%;padding:.32rem .2rem;font-size:.85rem;border-radius:7px;color:#2c2c2e}
+  .seg button.on{background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.22);font-weight:600}
+
+  /* ---------- map ----------
+     Vector only: the whole map lives inside one SVG (#worldSvg).
+     Everything that must stay crisp under the CSS transform scale is
+     drawn in that SVG (land outline, graticule, leader lines, and
+     even the pin symbols), and the SVG is re-rasterised by the browser
+     at the scaled size instead of being scaled as a bitmap. There are
+     no canvas or img elements for the map anywhere. */
+  #mapWrap{
+    position:absolute;inset:var(--bar-h) 0 0 0;display:flex;align-items:center;justify-content:center;
+    background:radial-gradient(120% 90% at 50% 30%,#16262f 0%,var(--ocean) 60%,#0a1219 100%);
+    overflow:hidden;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;
+  }
+  #mapWrap.dragging{cursor:grabbing}
+  #world{
+    position:relative;aspect-ratio:2/1;width:min(100%,calc((100vh - var(--bar-h)) * 2));
+    transform-origin:center center;flex:none;
+  }
+  #worldSvg{position:absolute;inset:0;width:100%;height:100%;display:block;shape-rendering:geometricPrecision;overflow:visible}
+  #leaderSvg{display:none}
+  /* Pins: the pin shape and the label chip live inside the one map SVG.
+     One pin per city. The SVG pin is drawn once per city and moved by
+     transform inside the SVG. Its size is counter-scaled by 1/scale,
+     so the pin and its text stay the same on-screen size at every zoom,
+     while the land path still grows with the zoom. */
+  .pin{cursor:pointer}
+  .pin .hit{
+    fill:rgba(0,0,0,.74);stroke:rgba(255,255,255,.26);stroke-width:1;
+  }
+  .pin .lbl{fill:#fff;font-weight:600;font-size:.7rem;pointer-events:none;text-anchor:middle;dominant-baseline:central}
+  .pin.sel .hit,.pin:hover .hit{fill:rgba(0,0,0,.9);stroke:rgba(255,255,255,.85)}
+  /* Hover must not transform or animate the pin. */
+  .pin:hover .pinShape path,.pin.sel .pinShape path{fill:#c93b34}
+
+  /* bottom toolbar */
+  #toolbar{
+    position:absolute;left:50%;transform:translateX(-50%);bottom:1rem;z-index:40;
+    display:flex;gap:.35rem;align-items:center;background:rgba(28,30,34,.72);
+    -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+    border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:.4rem .5rem;
+    box-shadow:0 12px 34px rgba(0,0,0,.5);max-width:96vw;flex-wrap:wrap;justify-content:center;
+  }
+  #toolbar button{
+    font-size:.82rem;font-weight:600;padding:.42rem .8rem;border-radius:999px;color:#f2f2f4;white-space:nowrap;
+  }
+  #toolbar button:hover{background:rgba(255,255,255,.14)}
+  #toolbar .sep{width:1px;height:1.15rem;background:rgba(255,255,255,.22)}
+  #hint{
+    position:absolute;left:1rem;bottom:1rem;z-index:30;font-size:.74rem;color:rgba(255,255,255,.62);
+    background:rgba(8,12,16,.4);padding:.35rem .7rem;border-radius:8px;pointer-events:none;
+  }
+  @media (max-width:760px){#hint{display:none}}
+
+  /* ---------- city panel ---------- */
+  #panel{
+    position:absolute;top:calc(var(--bar-h) + 1rem);right:1rem;z-index:50;width:min(23rem,calc(100vw - 2rem));
+    max-height:calc(100vh - var(--bar-h) - 6.5rem);overflow-y:auto;
+    background:rgba(10,10,12,.68);-webkit-backdrop-filter:blur(20px) saturate(1.2);backdrop-filter:blur(20px) saturate(1.2);
+    border:1px solid rgba(255,255,255,.18);border-radius:20px;color:#fff;
+    box-shadow:0 24px 60px rgba(0,0,0,.55);padding:1.15rem 1.25rem 1.25rem;display:none;
+  }
+  #panel.open{display:block}
+  #panelClose{
+    position:absolute;top:.8rem;right:.8rem;width:1.85rem;height:1.85rem;border-radius:50%;
+    border:1.6px solid rgba(255,255,255,.75);color:#fff;font-size:.95rem;line-height:1;
+    display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.06);
+  }
+  #panelClose:hover{background:rgba(255,255,255,.18)}
+  #panel h2{font-size:1.7rem;font-weight:750;padding-right:2.2rem}
+  #panel .country{color:rgba(255,255,255,.72);font-size:.92rem;margin-top:.1rem}
+  #totalScore{display:flex;align-items:baseline;gap:.55rem;margin:1rem 0 .2rem}
+  #totalScore .num{font-size:2.5rem;font-weight:800;color:#ffd166;line-height:1}
+  #totalScore .cap{font-size:.8rem;color:rgba(255,255,255,.7)}
+  #panel h3{font-size:.8rem;letter-spacing:.06em;color:rgba(255,255,255,.6);margin:1.15rem 0 .45rem;text-transform:uppercase}
+  .row{display:flex;justify-content:space-between;gap:1rem;padding:.34rem 0;border-bottom:1px solid rgba(255,255,255,.09);font-size:.9rem}
+  .row:last-child{border-bottom:none}
+  .row .k{color:rgba(255,255,255,.78)}
+  .row .v{font-weight:650;font-variant-numeric:tabular-nums;text-align:right}
+  .divider{height:1px;background:rgba(255,255,255,.35);margin:.65rem 0}
+  .srow{margin:.5rem 0}
+  .srow .top{display:flex;justify-content:space-between;font-size:.86rem}
+  .srow .top .k{color:rgba(255,255,255,.82)}
+  .srow .top .v{font-weight:700;font-variant-numeric:tabular-nums}
+  .bar{height:.42rem;border-radius:999px;background:rgba(255,255,255,.14);margin-top:.28rem;overflow:hidden}
+  .bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#e0574f,#f2a65a 55%,#7fc97f)}
+  #monthsNote{font-size:.76rem;color:rgba(255,255,255,.62);line-height:1.55;margin-top:.7rem}
+  #panelEditBtn{
+    margin-top:1.1rem;width:100%;padding:.62rem;border-radius:12px;font-weight:650;font-size:.9rem;
+    background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);
+  }
+  #panelEditBtn:hover{background:rgba(255,255,255,.2)}
+
+  /* ---------- modals ---------- */
+  .overlay{
+    position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.45);
+    display:none;align-items:center;justify-content:center;padding:1rem;
+  }
+  .overlay.open{display:flex}
+  .dialog{
+    background:#f5f5f7;color:var(--ink);border-radius:22px;width:min(26rem,100%);
+    padding:1.6rem 1.6rem 1.4rem;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.5);
+    max-height:92vh;overflow-y:auto;
+  }
+  .dialog h2{font-size:1.45rem;font-weight:750;margin-bottom:.7rem}
+  .dialog p{font-size:.98rem;line-height:1.65;color:#2c2c2e}
+  .dialog .links{display:flex;flex-direction:column;gap:.55rem;margin:1.2rem 0 1rem}
+  .dialog a.btn{
+    display:block;text-decoration:none;font-weight:650;font-size:.95rem;color:#fff;
+    background:var(--accent);border-radius:12px;padding:.68rem .8rem;
+  }
+  .dialog a.btn.secondary{background:#e8e8ec;color:var(--ink)}
+  .dialog a.btn:hover{filter:brightness(1.08)}
+  .dialog .md-actions{display:flex;gap:.5rem;flex-wrap:wrap;margin:1rem 0 .2rem}
+  .dialog .md-actions button{flex:1;min-width:7rem;padding:.58rem .5rem;border-radius:12px;font-weight:650;font-size:.88rem;background:#e8e8ec;color:var(--ink)}
+  .dialog .md-actions button:hover{background:#dcdce1}
+  .dialog .closeBtn{
+    min-width:7rem;padding:.55rem 1.4rem;border-radius:999px;background:#e8e8ec;font-weight:650;font-size:.92rem;
+  }
+  .dialog .closeBtn:hover{background:#dcdce1}
+  .dialog.left{text-align:left;width:min(42rem,100%)}
+  #mdInput{
+    width:100%;height:19rem;resize:vertical;border:1px solid #c9c9cf;border-radius:12px;
+    padding:.8rem;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.82rem;line-height:1.55;
+    background:#fff;color:var(--ink);
+  }
+  #mdHint{font-size:.78rem;color:#6e6e73;line-height:1.6;margin:.6rem 0 .2rem;white-space:pre-line}
+  #mdError{font-size:.84rem;color:#c81e1e;min-height:1.1rem;margin-top:.4rem;text-align:left}
+  .dialog .btnrow{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.9rem}
+  .dialog .btnrow button,.dialog .btnrow label.btnlike{
+    flex:1;min-width:7rem;text-align:center;padding:.6rem .5rem;border-radius:12px;font-weight:650;font-size:.9rem;
+    background:#e8e8ec;color:var(--ink);cursor:pointer;
+  }
+  .dialog .btnrow button.primary{background:var(--accent);color:#fff}
+  .dialog .btnrow button:hover,.dialog .btnrow label.btnlike:hover{filter:brightness(1.06)}
+</style>
+</head>
+<body>
+
+<!-- macOS-style system bar -->
+<header id="menubar">
+  <button id="langBtn" aria-haspopup="true" aria-expanded="false" title="">
+    <span class="en">A</span><span class="ko">가</span>
+  </button>
+  <button id="brandBtn">City 120</button>
+  <button id="searchBtn" aria-label="Search" aria-haspopup="true" aria-expanded="false">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.4 15.4 21 21"/></svg>
+  </button>
+  <div id="searchPop" role="dialog" aria-label="City search">
+    <div class="sHead">
+      <input id="searchInput" type="search" autocomplete="off" spellcheck="false">
+      <button id="searchClose" aria-label="Close">✕</button>
+    </div>
+    <div id="searchResults"></div>
+  </div>
+</header>
+
+<div id="langPop" role="menu">
+  <h4 data-i18n="language">언어</h4>
+  <div class="seg" id="langSeg">
+    <button data-lang="ko">한국어</button>
+    <button data-lang="en">English</button>
+    <button data-lang="th">ไทย</button>
+    <button data-lang="ja">日本語</button>
+    <button data-lang="ru">Русский</button>
+    <button data-lang="pl">Polski</button>
+    <button data-lang="fr">Français</button>
+    <button data-lang="zh-CN">简体中文</button>
+    <button data-lang="zh-TW">繁體中文</button>
+    <button data-lang="yue">廣東話</button>
+    <button data-lang="kk">Қазақша</button>
+    <button data-lang="es">Español</button>
+  </div>
+  <h4 data-i18n="fontSize">글자 크기</h4>
+  <div class="seg" id="fontSeg">
+    <button data-font="small" data-i18n="small">작게</button>
+    <button data-font="medium" data-i18n="medium">중간</button>
+    <button data-font="large" data-i18n="large">크게</button>
+  </div>
+</div>
+
+<!-- world map -->
+<main id="mapWrap">
+  <div id="world">
+    <svg id="worldSvg" viewBox="0 0 1200 600" preserveAspectRatio="none" aria-hidden="true">
+      <defs><g id="pinShape"><path d="M12 0C5.4 0 0 5.4 0 12c0 9 12 18 12 18s12-9 12-18C24 5.4 18.6 0 12 0z" fill="#e0574f" stroke="#fff" stroke-width="1.8"/><circle cx="12" cy="12" r="4.6" fill="#fff"/></g></defs>
+      <g id="landG"></g><g id="gridG"></g><g id="leadersG"></g><g id="pinsG"></g>
+    </svg>
+  </div>
+</main>
+<div id="hint" data-i18n="hint">핀을 클릭하면 도시 정보가 열립니다 · 드래그로 이동, 휠·핀치·더블 클릭으로 확대</div>
+
+<nav id="toolbar">
+  <button id="zoomOut" aria-label="zoom out">−</button>
+  <button id="zoomIn" aria-label="zoom in">+</button>
+  <button id="zoomReset" data-i18n="resetView">화면 초기화</button>
+</nav>
+<input type="file" id="fileInput" accept=".md,.markdown,.txt,text/markdown,text/plain" hidden>
+
+<!-- city info panel -->
+<aside id="panel" aria-label="city info">
+  <button id="panelClose" aria-label="close">✕</button>
+  <h2 id="pName"></h2>
+  <div class="country" id="pCountry"></div>
+  <div id="totalScore"><span class="num" id="pTotal"></span><span class="cap" data-i18n="totalScore">종합 점수 / 10</span></div>
+  <h3 data-i18n="basicInfo">기본 정보</h3>
+  <div id="pBasic"></div>
+  <h3 data-i18n="scores">평가 점수</h3>
+  <div id="pScores"></div>
+  <p id="monthsNote"></p>
+</aside>
+
+<!-- City 120 about dialog -->
+<div class="overlay" id="aboutOverlay">
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
+    <h2 id="aboutTitle">City 120</h2>
+    <p data-i18n="aboutText">City 120은 120만명 이상의 세계 주요 도시들의 환경을 쉽게 알도록 도와 주는 서비스입니다.</p>
+    <div class="md-actions">
+      <button id="aboutEditBtn" data-i18n="editMd">마크다운 편집</button>
+    </div>
+    <div class="links">
+      <a class="btn" href="https://www.threads.com/@curic" target="_blank" rel="noopener">Threads · @curic</a>
+      <a class="btn secondary" href="mailto:curiclee@me.com">curiclee@me.com</a>
+    </div>
+    <button class="closeBtn" id="aboutClose" data-i18n="close">닫기</button>
+  </div>
+</div>
+
+<!-- markdown editor dialog -->
+<div class="overlay" id="editOverlay">
+  <div class="dialog left" role="dialog" aria-modal="true" aria-labelledby="editTitle">
+    <h2 id="editTitle" style="text-align:left" data-i18n="editMdTitle">도시 정보 마크다운</h2>
+    <textarea id="mdInput" spellcheck="false"></textarea>
+    <p id="mdHint"></p>
+    <div id="mdError"></div>
+    <div class="btnrow">
+      <button id="mdApply" class="primary" data-i18n="apply">적용</button>
+      <button id="mdDownload2" data-i18n="download">다운로드</button>
+      <label class="btnlike" for="fileInput" data-i18n="upload">업로드</label>
+      <button id="mdClose" data-i18n="close">닫기</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
+<script>
+"use strict";
+/* ================= i18n ================= */
+const STR = {
+  ko:{
+    language:"언어", fontSize:"글자 크기", small:"작게", medium:"중간", large:"크게",
+    aboutText:"City 120은 120만명 이상의 세계 주요 도시들의 환경을 쉽게 알도록 도와 주는 서비스입니다.",
+    close:"닫기", editMd:"마크다운 편집", download:"마크다운 다운로드", upload:"마크다운 업로드",
+    resetView:"화면 초기화", hint:"핀을 클릭하면 도시 정보가 열립니다 · 드래그로 이동, 휠이나 핀치·더블 클릭으로 확대",
+    totalScore:"종합 점수 / 10", basicInfo:"기본 정보", scores:"평가 점수",
+    editThisCity:"이 도시 마크다운 편집", editMdTitle:"도시 정보 마크다운",
+    apply:"적용",
+    country:"국가명", temp:"연평균 온도", hum:"연평균 습도", sun:"연 일조량",
+    pop:"인구 (광역권)", metroStations:"도시철도 역 수", foreignTotal:"체류 외국인 수 (전국)", foreignTop:"최대 규모 체류 외국인 국적", foreignTop5:"5대 체류 외국인 국적", internet:"일 평균 인터넷 사용 시간", infant:"영아 사망률", fertility:"합계 출산율", station:"역", searchPlaceholder:"도시 검색", searchNoResult:"결과 없음", hdi:"국가 HDI", pisa:"PISA 점수", epi:"EF EPI (영어 능력)", fitw:"Freedom in the World", goc:"Global Organized Crime Index", vat:"VAT",
+    precipOver360:"360mm 초과 강수 개월 수", humOver72:"72% 초과 습도 개월 수",
+    precipUnder24:"24mm 미만 강수 개월 수", humUnder24:"24% 미만 습도 개월 수",
+    tempOver36:"영상 36도 초과 개월 수", tempUnder0:"영하 0도 미만 개월 수",
+    sTemp:"온도 점수", sHum:"습도 점수", sSun:"일조량 점수",
+    sPrecip:"강수 극단 개월 점수", sHumM:"습도 극단 개월 점수", sTempM:"온도 극단 개월 점수",
+    sHdi:"국가 HDI 점수", sPisa:"PISA 점수", sEpi:"EF EPI 점수", sFitw:"Freedom in the World 점수", sGoc:"Global Organized Crime Index 점수", sVat:"VAT 점수", sInfant:"영아 사망률 점수", sFert:"합계 출산율 점수",
+    burgerKing:"버거킹 점포 수", papaJohns:"파파존스 점포 수", sBurger:"버거킹 점포 수 점수", sPapa:"파파존스 점포 수 점수",
+    monthsNote:"각 항목은 10점에서 시작합니다. 온도는 23도, 습도는 55%가 기준이며, 0.5도나 1% 멀어질 때마다 0.2점을 뺍니다. 일조량은 2100시간이 기준이고, 100시간 차이가 날 때마다 0.4점을 뺍니다. 한계값을 넘는 달은 한 달마다 1점을 뺍니다. 국가 HDI는 0.90이 기준이며, 0.05 낮을 때마다 1점을 빼고, 0.90보다 높으면 1점을 더합니다. PISA는 480점, EF EPI는 580점, Freedom in the World는 70점이 기준이며, PISA 10점 또는 EF EPI 20점 또는 Freedom in the World 5점마다 0.2점을 더하거나 뺍니다. Global Organized Crime Index는 3.75점이 기준이며, 0.5점 높을 때마다 0.2점을 빼고, 0.5점 낮을 때마다 0.2점을 더합니다. VAT는 10%가 기준이며, 1% 높을 때마다 0.4점을 빼고, 1% 낮을 때마다 0.4점을 더합니다. 모든 점수는 0점 아래로는 내려가지 않습니다. 영아 사망률은 4.5가 기준이며, 0.5 높을 때마다 0.2점을 빼고, 0.5 낮을 때마다 0.2점을 더합니다. 합계 출산율은 2.00이 기준이며, 0.8 높을 때마다 0.2점을 더하고, 0.8 낮을 때마다 0.2점을 뺍니다. 버거킹 점포 수는 50개가 기준이며, 50개 늘 때마다 0.1점을 더하고, 40개 줄 때마다 0.1점을 뺍니다. 파파존스 점포 수는 25개가 기준이며, 25개 늘 때마다 0.1점을 더하고, 25개 줄 때마다 0.1점을 뺍니다. 종합 점수는 열여섯 항목 점수의 평균입니다.",
+    mdHint:"형식: '#' 뒤에 도시명, 아래에 '항목: 값' 줄을 적습니다. 온도·습도·일조·인구·개월 수는 단위를 함께 적어도 됩니다 (예: 18.3도, 46%, 2940시간, 125만명). PISA 점수, EF EPI (영어 능력) 점수, Freedom in the World 점수, Global Organized Crime Index 점수, VAT도 같은 형식으로 적습니다.\n위도·경도·시간대(예: Asia/Seoul)는 선택 항목입니다. 없으면 알려진 도시만 지도에 표시됩니다.",
+    parseFail:"도시 정보를 찾지 못했습니다. 형식을 확인해 주세요.",
+    man:"만명", hour:"시간", month:"개월", deg:"도", pct:"%",
+    mdSaved:"반영했습니다."
+  },
+  en:{
+    language:"Language", fontSize:"Font size", small:"Small", medium:"Medium", large:"Large",
+    aboutText:"City 120 is a service that helps you easily understand the environment of major world cities with populations over 1.2 million.",
+    close:"Close", editMd:"Edit markdown", download:"Download markdown", upload:"Upload markdown",
+    resetView:"Reset view", hint:"Click a pin to open city info · Drag to pan, scroll, pinch or double-click to zoom",
+    totalScore:"Total score / 10", basicInfo:"Basic information", scores:"Scores",
+    editThisCity:"Edit this city in markdown", editMdTitle:"City information markdown",
+    apply:"Apply",
+    country:"Country", temp:"Annual average temperature", hum:"Annual average humidity", sun:"Annual sunshine",
+    pop:"Population (metro area)", metroStations:"Metro, light rail and tram stations", foreignTotal:"Foreign residents (nationwide)", foreignTop:"Largest foreign nationality", foreignTop5:"Top 5 foreign nationalities", internet:"Average daily internet use", infant:"Infant mortality", fertility:"Total fertility rate", station:" stations", searchPlaceholder:"Search cities", searchNoResult:"No results", hdi:"National HDI", pisa:"PISA score", epi:"EF EPI (English proficiency)", fitw:"Freedom in the World", goc:"Global Organized Crime Index", vat:"VAT",
+    precipOver360:"Months with precipitation over 360mm", humOver72:"Months with humidity over 72%",
+    precipUnder24:"Months with precipitation under 24mm", humUnder24:"Months with humidity under 24%",
+    tempOver36:"Months above 36°C", tempUnder0:"Months below 0°C",
+    sTemp:"Temperature score", sHum:"Humidity score", sSun:"Sunshine score",
+    sPrecip:"Precipitation extremes score", sHumM:"Humidity extremes score", sTempM:"Temperature extremes score",
+    sHdi:"National HDI score", sPisa:"PISA score", sEpi:"EF EPI score", sFitw:"Freedom in the World score", sGoc:"Global Organized Crime Index score", sVat:"VAT score", sInfant:"Infant mortality score", sFert:"Fertility score",
+    burgerKing:"Burger King restaurants", papaJohns:"Papa Johns restaurants", sBurger:"Burger King score", sPapa:"Papa Johns score",
+    monthsNote:"Each score starts at 10 points. The reference values are 23°C for temperature and 55% for humidity; every 0.5°C or 1% away deducts 0.2 points. Sunshine uses 2,100 hours as its reference; every 100-hour difference deducts 0.4 points. Each extreme month deducts 1 point. National HDI uses 0.90 as its reference: every 0.05 below deducts 1 point, and a value above 0.90 adds 1 point. PISA uses 480 points, EF EPI uses 580 points, and Freedom in the World uses 70 points; every 10 PISA points, 20 EF EPI points, or 5 Freedom in the World points adds or deducts 0.2 points. Global Organized Crime Index uses 3.75 points as its reference; every 0.5 points higher deducts 0.2 points, and every 0.5 points lower adds 0.2 points. VAT uses 10% as its reference; every 1% higher deducts 0.4 points, and every 1% lower adds 0.4 points. Every score never falls below 0. Infant mortality uses 4.5 as its reference; every 0.5 higher deducts 0.2 points, and every 0.5 lower adds 0.2 points. The total fertility rate uses 2.00 as its reference; every 0.8 higher adds 0.2 points, and every 0.8 lower deducts 0.2 points. Burger King uses 50 restaurants as its reference; every 50 more adds 0.1 points, and every 40 fewer deducts 0.1 points. Papa Johns uses 25 restaurants as its reference; every 25 more adds 0.1 points, and every 25 fewer deducts 0.1 points. The total score is the average of the sixteen scores.",
+    mdHint:"Format: city name after '#', then 'field: value' lines. Units are optional (e.g. 18.3°C, 46%, 2940 hours, 12.5M people).\nLatitude, longitude and timezone (e.g. Asia/Seoul) are optional. Without them, only known cities appear on the map.",
+    parseFail:"No city information found. Please check the format.",
+    man:" million", hour:" hours", month:" mo", deg:"°C", pct:"%",
+    mdSaved:"Applied."
+  },
+  th:{
+    language:"ภาษา", fontSize:"ขนาดตัวอักษร", small:"เล็ก", medium:"กลาง", large:"ใหญ่",
+    aboutText:"City 120 เป็นบริการที่ช่วยให้คุณเข้าใจสภาพแวดล้อมของเมืองใหญ่ทั่วโลกที่มีประชากรมากกว่า 1.2 ล้านคนได้ง่ายขึ้น",
+    close:"ปิด", editMd:"แก้ไขมาร์กดาวน์", download:"ดาวน์โหลดมาร์กดาวน์", upload:"อัปโหลดมาร์กดาวน์",
+    resetView:"รีเซ็ตมุมมอง", hint:"คลิกหมุดเพื่อดูข้อมูลเมือง · ลากเพื่อเลื่อน, เลื่อนเมาส์หรือจีบเพื่อซูม",
+    totalScore:"คะแนนรวม / 10", basicInfo:"ข้อมูลพื้นฐาน", scores:"คะแนนประเมิน",
+    editMdTitle:"มาร์กดาวน์ข้อมูลเมือง", apply:"นำไปใช้",
+    country:"ประเทศ", temp:"อุณหภูมิเฉลี่ยทั้งปี", hum:"ความชื้นเฉลี่ยทั้งปี", sun:"แสงแดดรวมทั้งปี",
+    pop:"ประชากร (เขตมหานคร)", metroStations:"จำนวนสถานีรถไฟฟ้าและรถราง", foreignTotal:"ชาวต่างชาติที่พำนัก (ทั่วประเทศ)", foreignTop:"สัญชาติต่างชาติที่มากที่สุด",     foreignTop5:"5 สัญชาติต่างชาติที่มากที่สุด", internet:"เวลาใช้อินเทอร์เน็ตเฉลี่ยต่อวัน", infant:"อัตราการตายของทารก", fertility:"อัตราเจริญพันธุ์รวม", station:" สถานี", searchPlaceholder:"ค้นหาเมือง", searchNoResult:"ไม่พบผลลัพธ์", hdi:"HDI ของประเทศ", pisa:"คะแนน PISA", epi:"EF EPI (ความสามารถทางอังกฤษ)", fitw:"Freedom in the World", goc:"Global Organized Crime Index", vat:"VAT",
+    precipOver360:"เดือนที่มีฝนตกเกิน 360 มม.", humOver72:"เดือนที่มีความชื้นเกิน 72%",
+    precipUnder24:"เดือนที่มีฝนตกน้อยกว่า 24 มม.", humUnder24:"เดือนที่มีความชื้นน้อยกว่า 24%",
+    tempOver36:"เดือนที่ร้อนเกิน 36°C", tempUnder0:"เดือนที่ต่ำกว่า 0°C",
+    sTemp:"คะแนนอุณหภูมิ", sHum:"คะแนนความชื้น", sSun:"คะแนนแสงแดด",
+    sPrecip:"คะแนนฝนสุดขั้ว", sHumM:"คะแนนความชื้นสุดขั้ว", sTempM:"คะแนนอุณหภูมิสุดขั้ว",
+    sHdi:"คะแนน HDI", sPisa:"คะแนน PISA", sEpi:"คะแนน EF EPI", sFitw:"คะแนน Freedom in the World", sGoc:"คะแนน Global Organized Crime Index", sVat:"คะแนน VAT", sInfant:"คะแนนอัตราการตายของทารก", sFert:"คะแนนอัตราเจริญพันธุ์",
+    burgerKing:"จำนวนสาขา Burger King", papaJohns:"จำนวนสาขา Papa Johns", sBurger:"คะแนน Burger King", sPapa:"คะแนน Papa Johns",
+    monthsNote:"แต่ละด้านเริ่มที่ 10 คะแนน อุณหภูมิที่เหมาะสมคือ 23°C และความชื้นที่เหมาะสมคือ 55% ทุก 0.5°C หรือ 1% ที่ห่างออกไปจะถูกหัก 0.2 คะแนน แสงแดดใช้ 2,100 ชั่วโมงเป็นเกณฑ์ ทุก 100 ชั่วโมงที่ต่างกันจะถูกหัก 0.4 คะแนน เดือนที่มีค่าผิดปกติถูกหักเดือนละ 1 คะแนน HDI ของประเทศใช้ 0.90 เป็นเกณฑ์ ต่ำกว่านั้นทุก 0.05 จะถูกหัก 1 คะแนน สูงกว่านั้นได้เพิ่ม 1 คะแนน PISA ใช้ 480 คะแนน EF EPI ใช้ 580 คะแนน และ Freedom in the World ใช้ 70 คะแนน ทุก 10 คะแนนของ PISA หรือ 20 คะแนนของ EF EPI หรือ 5 คะแนนของ Freedom in the World คือ 0.2 คะแนน ทุกคะแนนไม่ต่ำกว่า 0 Global Organized Crime Index ใช้ 3.75 เป็นเกณฑ์ สูงกว่าทุก 0.5 คะแนนจะถูกหัก 0.2 คะแนน ต่ำกว่าทุก 0.5 คะแนนจะได้เพิ่ม 0.2 คะแนน VAT ใช้ 10% เป็นเกณฑ์ สูงกว่าทุก 1% จะถูกหัก 0.4 คะแนน ต่ำกว่าทุก 1% จะได้เพิ่ม 0.4 คะแนน อัตราการตายของทารกใช้ 4.5 เป็นเกณฑ์ ทุก 0.5 ที่สูงกว่าจะถูกหัก 0.2 คะแนน และทุก 0.5 ที่ต่ำกว่าจะได้เพิ่ม 0.2 คะแนน อัตราเจริญพันธุ์รวมใช้ 2.00 เป็นเกณฑ์ ทุก 0.8 ที่สูงกว่าจะได้เพิ่ม 0.2 คะแนน และทุก 0.8 ที่ต่ำกว่าจะถูกหัก 0.2 คะแนน Burger King ใช้ 50 สาขาเป็นเกณฑ์ ทุก 50 สาขาที่เพิ่มขึ้นจะได้เพิ่ม 0.1 คะแนน และทุก 40 สาขาที่ลดลงจะถูกหัก 0.1 คะแนน Papa Johns ใช้ 25 สาขาเป็นเกณฑ์ ทุก 25 สาขาที่เพิ่มขึ้นจะได้เพิ่ม 0.1 คะแนน และทุก 25 สาขาที่ลดลงจะถูกหัก 0.1 คะแนน คะแนนรวมคือค่าเฉลี่ยของคะแนนทั้งสิบหกด้าน",
+    mdHint:"รูปแบบ: ชื่อเมืองอยู่หลัง '#', จากนั้นเป็นบรรทัด 'รายการ: ค่า' หน่วยใส่หรือไม่ใส่ก็ได้ เช่น 18.3°C, 46%, 2940 ชั่วโมง, 125 ล้านคน คะแนน PISA และ EF EPI ใช้รูปแบบเดียวกัน\nละติจูด ลองจิจูด และเขตเวลา (เช่น Asia/Seoul) เป็นข้อมูลเสริม หากไม่มี เมืองที่รู้จักเท่านั้นจะแสดงบนแผนที่",
+    parseFail:"ไม่พบข้อมูลเมือง กรุณาตรวจสอบรูปแบบ",
+    man:" ล้านคน", hour:" ชั่วโมง", month:" เดือน", deg:"°C", pct:"%",
+    mdSaved:"นำไปใช้แล้ว"
+  },
+  ja:{
+    language:"言語", fontSize:"文字サイズ", small:"小", medium:"中", large:"大",
+    aboutText:"City 120 は、人口120万人以上の世界の主要都市の環境を簡単に知ることができるサービスです。",
+    close:"閉じる", editMd:"Markdownを編集", download:"Markdownをダウンロード", upload:"Markdownをアップロード",
+    resetView:"表示をリセット", hint:"ピンをクリックすると都市情報が開きます · ドラッグで移動、ホイールやピンチで拡大",
+    totalScore:"総合スコア / 10", basicInfo:"基本情報", scores:"評価スコア",
+    editMdTitle:"都市情報Markdown", apply:"適用",
+    country:"国名", temp:"年平均気温", hum:"年平均湿度", sun:"年間日照時間",
+    pop:"人口（都市圏）", metroStations:"都市鉄道の駅数", foreignTotal:"在留外国人（全国）", foreignTop:"最多の在留外国人の国籍",     foreignTop5:"在留外国人の国籍トップ5", internet:"1日の平均インターネット利用時間", infant:"乳児死亡率", fertility:"合計特殊出生率", station:"駅", searchPlaceholder:"都市を検索", searchNoResult:"結果なし", hdi:"国のHDI", pisa:"PISAスコア", epi:"EF EPI（英語能力）", fitw:"Freedom in the World", goc:"Global Organized Crime Index", vat:"VAT",
+    precipOver360:"降水量360mm超の月数", humOver72:"湿度72%超の月数",
+    precipUnder24:"降水量24mm未満の月数", humUnder24:"湿度24%未満の月数",
+    tempOver36:"36°C超の月数", tempUnder0:"0°C未満の月数",
+    sTemp:"気温スコア", sHum:"湿度スコア", sSun:"日照スコア",
+    sPrecip:"降水の極端な月スコア", sHumM:"湿度の極端な月スコア", sTempM:"気温の極端な月スコア",
+    sHdi:"HDIスコア", sPisa:"PISAスコア", sEpi:"EF EPIスコア", sFitw:"Freedom in the Worldスコア", sGoc:"Global Organized Crime Indexスコア", sVat:"VATスコア", sInfant:"乳児死亡率スコア", sFert:"合計特殊出生率スコア",
+    burgerKing:"バーガーキング店舗数", papaJohns:"パパジョンズ店舗数", sBurger:"バーガーキング店舗数スコア", sPapa:"パパジョンズ店舗数スコア",
+    monthsNote:"各項目は10点から始まります。最適な気温は23°C、最適な湿度は55%で、気温0.5°Cまたは湿度1%離れるごとに0.2点が引かれます。日照時間は2100時間が基準で、100時間違うごとに0.4点が引かれます。極端な月は1か月ごとに1点が引かれます。国のHDIは0.90が基準で、0.05下がるごとに1点が引かれ、0.90より高い場合は1点が加わります。PISAは480点、EF EPIは580点、Freedom in the Worldは70点が基準で、PISA10点またはEF EPI20点またはFreedom in the World 5点ごとに0.2点が増減します。すべてのスコアは0点未満にはなりません。Global Organized Crime Indexは3.75点が基準で、0.5点高いごとに0.2点が引かれ、0.5点低いごとに0.2点が加わります。VATは10%が基準で、1%高いごとに0.4点が引かれ、1%低いごとに0.4点が加わります。乳児死亡率は4.5が基準で、0.5高いごとに0.2点が引かれ、0.5低いごとに0.2点が加わります。合計特殊出生率は2.00が基準で、0.8高いごとに0.2点が加わり、0.8低いごとに0.2点が引かれます。バーガーキングの店舗数は50店舗が基準で、50店舗増えるごとに0.1点が加わり、40店舗減るごとに0.1点が引かれます。パパジョンズの店舗数は25店舗が基準で、25店舗増えるごとに0.1点が加わり、25店舗減るごとに0.1点が引かれます。総合スコアは16項目の平均です。",
+    mdHint:"形式: '#'の後に都市名、その下に「項目: 値」の行を書きます。単位はあってもなくても構いません（例: 18.3°C、46%、2940時間、125万人）。PISAスコアとEF EPIも同じ形式です。\n緯度・経度・タイムゾーン（例: Asia/Seoul）は任意です。なければ、既知の都市だけが地図に表示されます。",
+    parseFail:"都市情報が見つかりませんでした。形式を確認してください。",
+    man:"万人", hour:"時間", month:"か月", deg:"°C", pct:"%",
+    mdSaved:"適用しました。"
+  },
+  ru:{
+    language:"Язык", fontSize:"Размер шрифта", small:"Маленький", medium:"Средний", large:"Большой",
+    aboutText:"City 120 — это сервис, который помогает легко узнать об окружающей среде крупных городов мира с населением более 1,2 млн человек.",
+    close:"Закрыть", editMd:"Изменить Markdown", download:"Скачать Markdown", upload:"Загрузить Markdown",
+    resetView:"Сбросить вид", hint:"Нажмите на булавку, чтобы открыть информацию о городе · Перетаскивайте для перемещения, колесо мыши или щипок для масштаба",
+    totalScore:"Общий балл / 10", basicInfo:"Основная информация", scores:"Оценки",
+    editMdTitle:"Markdown с информацией о городе", apply:"Применить",
+    country:"Страна", temp:"Среднегодовая температура", hum:"Среднегодовая влажность", sun:"Годовая продолжительность солнечного сияния",
+    pop:"Население (агломерация)", metroStations:"Станций метро и трамвая", foreignTotal:"Иностранные резиденты (по стране)", foreignTop:"Крупнейшее иностранное гражданство",     foreignTop5:"Топ-5 иностранных гражданств", internet:"Среднее время в интернете в день", infant:"Младенческая смертность", fertility:"Суммарный коэффициент рождаемости", station:" станций", searchPlaceholder:"Поиск городов", searchNoResult:"Нет результатов", hdi:"HDI страны", pisa:"Балл PISA", epi:"EF EPI (английский язык)", fitw:"Freedom in the World", goc:"Global Organized Crime Index", vat:"VAT",
+    precipOver360:"Месяцы с осадками более 360 мм", humOver72:"Месяцы с влажностью выше 72%",
+    precipUnder24:"Месяцы с осадками менее 24 мм", humUnder24:"Месяцы с влажностью ниже 24%",
+    tempOver36:"Месяцы выше 36°C", tempUnder0:"Месяцы ниже 0°C",
+    sTemp:"Балл температуры", sHum:"Балл влажности", sSun:"Балл солнечного света",
+    sPrecip:"Балл экстремальных осадков", sHumM:"Балл экстремальной влажности", sTempM:"Балл экстремальной температуры",
+    sHdi:"Балл HDI", sPisa:"Балл PISA", sEpi:"Балл EF EPI", sFitw:"Балл Freedom in the World", sGoc:"Балл Global Organized Crime Index", sVat:"Балл VAT", sInfant:"Балл младенческой смертности", sFert:"Балл рождаемости",
+    burgerKing:"Рестораны Burger King", papaJohns:"Рестораны Papa Johns", sBurger:"Балл Burger King", sPapa:"Балл Papa Johns",
+    monthsNote:"Каждая оценка начинается с 10 баллов. Оптимальная температура — 23°C, оптимальная влажность — 55%; за каждые 0,5°C или 1% отклонения снимается 0,2 балла. Для солнечного света базой являются 2100 часов; за каждые 100 часов разницы снимается 0,4 балла. Экстремальный месяц снимает 1 балл. База HDI страны — 0,90: каждые 0,05 ниже снимают 1 балл, а значение выше 0,90 добавляет 1 балл. Базы PISA, EF EPI и Freedom in the World — 480, 580 и 70 баллов; каждые 10 баллов PISA, 20 баллов EF EPI или 5 баллов Freedom in the World дают 0,2 балла. Все оценки не опускаются ниже 0. База Global Organized Crime Index — 3,75 балла: каждые 0,5 балла выше снимают 0,2 балла, а каждые 0,5 балла ниже добавляют 0,2 балла. База VAT — 10%: каждый 1% выше снимает 0,4 балла, а каждый 1% ниже добавляет 0,4 балла. База младенческой смертности — 4,5: каждые 0,5 выше снимают 0,2 балла, а каждые 0,5 ниже добавляют 0,2 балла. База суммарного коэффициента рождаемости — 2,00: каждые 0,8 выше добавляют 0,2 балла, а каждые 0,8 ниже снимают 0,2 балла. Burger King: база — 50 ресторанов; каждые 50 сверх этого добавляют 0,1 балла, а каждые 40 ниже снимают 0,1 балла. Papa Johns: база — 25 ресторанов; каждые 25 сверх этого добавляют 0,1 балла, а каждые 25 ниже снимают 0,1 балла. Общий балл — среднее шестнадцати оценок.",
+    mdHint:"Формат: название города после '#', ниже — строки 'поле: значение'. Единицы измерения не обязательны (например, 18,3°C, 46%, 2940 часов, 125 млн). Баллы PISA и EF EPI записываются так же.\nШирота, долгота и часовой пояс (например, Asia/Seoul) необязательны. Без них на карте показываются только известные города.",
+    parseFail:"Информация о городе не найдена. Проверьте формат.",
+    man:" млн чел.", hour:" ч", month:" мес.", deg:"°C", pct:"%",
+    mdSaved:"Применено."
+  },
+  pl:{
+    language:"Język", fontSize:"Rozmiar czcionki", small:"Mała", medium:"Średnia", large:"Duża",
+    aboutText:"City 120 to usługa, która pomaga łatwo poznać środowisko głównych miast świata liczących ponad 1,2 mln mieszkańców.",
+    close:"Zamknij", editMd:"Edytuj Markdown", download:"Pobierz Markdown", upload:"Prześlij Markdown",
+    resetView:"Resetuj widok", hint:"Kliknij pinezkę, aby otworzyć informacje o mieście · Przeciągnij, aby przesunąć, kółkiem lub szczypnięciem powiększ",
+    totalScore:"Wynik łączny / 10", basicInfo:"Informacje podstawowe", scores:"Oceny",
+    editMdTitle:"Markdown z informacjami o mieście", apply:"Zastosuj",
+    country:"Kraj", temp:"Średnia roczna temperatura", hum:"Średnia roczna wilgotność", sun:"Roczne nasłonecznienie",
+    pop:"Ludność (obszar metropolitalny)", metroStations:"Liczba stacji metra i tramwaju", foreignTotal:"Cudzoziemcy (cały kraj)", foreignTop:"Największa narodowość obcokrajowców",     foreignTop5:"5 największych narodowości obcokrajowców", internet:"Średni dzienny czas korzystania z internetu", infant:"Umieralność niemowląt", fertility:"Współczynnik dzietności", station:" stacji", searchPlaceholder:"Szukaj miast", searchNoResult:"Brak wyników", hdi:"HDI kraju", pisa:"Wynik PISA", epi:"EF EPI (język angielski)", fitw:"Freedom in the World", goc:"Global Organized Crime Index", vat:"VAT",
+    precipOver360:"Miesiące z opadami powyżej 360 mm", humOver72:"Miesiące z wilgotnością powyżej 72%",
+    precipUnder24:"Miesiące z opadami poniżej 24 mm", humUnder24:"Miesiące z wilgotnością poniżej 24%",
+    tempOver36:"Miesiące powyżej 36°C", tempUnder0:"Miesiące poniżej 0°C",
+    sTemp:"Wynik temperatury", sHum:"Wynik wilgotności", sSun:"Wynik nasłonecznienia",
+    sPrecip:"Wynik skrajnych opadów", sHumM:"Wynik skrajnej wilgotności", sTempM:"Wynik skrajnej temperatury",
+    sHdi:"Wynik HDI", sPisa:"Wynik PISA", sEpi:"Wynik EF EPI", sFitw:"Wynik Freedom in the World", sGoc:"Wynik Global Organized Crime Index", sVat:"Wynik VAT", sInfant:"Wynik umieralności niemowląt", sFert:"Wynik dzietności",
+    burgerKing:"Restauracje Burger King", papaJohns:"Restauracje Papa Johns", sBurger:"Wynik Burger King", sPapa:"Wynik Papa Johns",
+    monthsNote:"Każdy wynik zaczyna się od 10 punktów. Optymalna temperatura to 23°C, a optymalna wilgotność to 55%; za każde 0,5°C lub 1% odchylenia odejmowane jest 0,2 punktu. Nasłonecznienie przyjmuje 2100 godzin jako punkt odniesienia; za każde 100 godzin różnicy odejmowane jest 0,4 punktu. Skrajny miesiąc odejmuje 1 punkt. HDI kraju ma punkt odniesienia 0,90: każde 0,05 poniżej odejmuje 1 punkt, a wartość powyżej 0,90 dodaje 1 punkt. PISA, EF EPI i Freedom in the World mają punkty odniesienia 480, 580 i 70; każde 10 punktów PISA, 20 punktów EF EPI lub 5 punktów Freedom in the World to 0,2 punktu. Każdy wynik nie spada poniżej 0. Global Organized Crime Index ma punkt odniesienia 3,75: każde 0,5 powyżej odejmuje 0,2 punktu, a każde 0,5 poniżej dodaje 0,2 punktu. VAT ma punkt odniesienia 10%: każdy 1% powyżej odejmuje 0,4 punktu, a każdy 1% poniżej dodaje 0,4 punktu. Umieralność niemowląt ma punkt odniesienia 4,5: każde 0,5 powyżej odejmuje 0,2 punktu, a każde 0,5 poniżej dodaje 0,2 punktu. Współczynnik dzietności ma punkt odniesienia 2,00: każde 0,8 powyżej dodaje 0,2 punktu, a każde 0,8 poniżej odejmuje 0,2 punktu. Burger King ma punkt odniesienia 50 restauracji: każde 50 powyżej dodaje 0,1 punktu, a każde 40 poniżej odejmuje 0,1 punktu. Papa Johns ma punkt odniesienia 25 restauracji: każde 25 powyżej dodaje 0,1 punktu, a każde 25 poniżej odejmuje 0,1 punktu. Wynik łączny jest średnią szesnastu wyników.",
+    mdHint:"Format: nazwa miasta po '#', poniżej linie 'pole: wartość'. Jednostki są opcjonalne (np. 18,3°C, 46%, 2940 godzin, 125 mln). Wyniki PISA i EF EPI zapisuje się tak samo.\nSzerokość, długość geograficzna i strefa czasowa (np. Asia/Seoul) są opcjonalne. Bez nich na mapie pojawią się tylko znane miasta.",
+    parseFail:"Nie znaleziono informacji o mieście. Sprawdź format.",
+    man:" mln", hour:" godz.", month:" mies.", deg:"°C", pct:"%",
+    mdSaved:"Zastosowano."
+  },
+  fr:{
+    language:"Langue", fontSize:"Taille du texte", small:"Petite", medium:"Moyenne", large:"Grande",
+    aboutText:"City 120 est un service qui vous aide à découvrir facilement l’environnement des grandes villes du monde de plus de 1,2 million d’habitants.",
+    close:"Fermer", editMd:"Modifier le Markdown", download:"Télécharger le Markdown", upload:"Importer le Markdown",
+    resetView:"Réinitialiser l’affichage", hint:"Cliquez sur une épingle pour ouvrir les infos de la ville · Glissez pour déplacer, molette ou pincer pour zoomer",
+    totalScore:"Score total / 10", basicInfo:"Informations de base", scores:"Scores",
+    editMdTitle:"Markdown des informations de ville", apply:"Appliquer",
+    country:"Pays", temp:"Température annuelle moyenne", hum:"Humidité annuelle moyenne", sun:"Ensoleillement annuel",
+    pop:"Population (aire métropolitaine)", metroStations:"Stations de métro et de tramway", foreignTotal:"Résidents étrangers (pays)", foreignTop:"Nationalité étrangère la plus nombreuse",     foreignTop5:"5 principales nationalités étrangères", internet:"Temps d'utilisation d'internet par jour", infant:"Mortalité infantile", fertility:"Indice de fécondité", station:" stations", searchPlaceholder:"Rechercher une ville", searchNoResult:"Aucun résultat", hdi:"IDH du pays", pisa:"Score PISA", epi:"EF EPI (anglais)", fitw:"Freedom in the World", goc:"Global Organized Crime Index", vat:"VAT",
+    precipOver360:"Mois avec précipitations de plus de 360 mm", humOver72:"Mois avec humidité de plus de 72 %",
+    precipUnder24:"Mois avec précipitations de moins de 24 mm", humUnder24:"Mois avec humidité de moins de 24 %",
+    tempOver36:"Mois au-dessus de 36 °C", tempUnder0:"Mois en dessous de 0 °C",
+    sTemp:"Score de température", sHum:"Score d’humidité", sSun:"Score d’ensoleillement",
+    sPrecip:"Score des mois extrêmes de pluie", sHumM:"Score des mois extrêmes d’humidité", sTempM:"Score des mois extrêmes de température",
+    sHdi:"Score IDH", sPisa:"Score PISA", sEpi:"Score EF EPI", sFitw:"Score Freedom in the World", sGoc:"Score Global Organized Crime Index", sVat:"Score VAT", sInfant:"Score de mortalité infantile", sFert:"Score de fécondité",
+    burgerKing:"Restaurants Burger King", papaJohns:"Restaurants Papa Johns", sBurger:"Score Burger King", sPapa:"Score Papa Johns",
+    monthsNote:"Chaque score commence à 10 points. La température optimale est de 23 °C et l’humidité optimale de 55 % ; chaque écart de 0,5 °C ou de 1 % retire 0,2 point. L’ensoleillement prend 2 100 heures comme référence ; chaque écart de 100 heures retire 0,4 point. Un mois extrême retire 1 point. L’IDH du pays a pour référence 0,90 : chaque baisse de 0,05 retire 1 point, et une valeur supérieure à 0,90 ajoute 1 point. Les références PISA, EF EPI et Freedom in the World sont 480, 580 et 70 points ; chaque tranche de 10 points PISA, 20 points EF EPI ou 5 points Freedom in the World vaut 0,2 point. Chaque score ne descend pas sous 0. Le Global Organized Crime Index a pour référence 3,75 points : chaque tranche de 0,5 point au-dessus retire 0,2 point, et chaque tranche de 0,5 point en dessous ajoute 0,2 point. La TVA (VAT) a pour référence 10 % : chaque tranche de 1 % au-dessus retire 0,4 point, et chaque tranche de 1 % en dessous ajoute 0,4 point. La mortalité infantile a pour référence 4,5 : chaque tranche de 0,5 au-dessus retire 0,2 point, et chaque tranche de 0,5 en dessous ajoute 0,2 point. L’indice de fécondité a pour référence 2,00 : chaque tranche de 0,8 au-dessus ajoute 0,2 point, et chaque tranche de 0,8 en dessous retire 0,2 point. Burger King a pour référence 50 restaurants : chaque tranche de 50 au-dessus ajoute 0,1 point, et chaque tranche de 40 en dessous retire 0,1 point. Papa Johns a pour référence 25 restaurants : chaque tranche de 25 au-dessus ajoute 0,1 point, et chaque tranche de 25 en dessous retire 0,1 point. Le score total est la moyenne des seize scores.",
+    mdHint:"Format : le nom de la ville après '#', puis des lignes 'champ : valeur'. Les unités sont facultatives (ex. : 18,3 °C, 46 %, 2940 heures, 1,25 million). Les scores PISA et EF EPI utilisent le même format.\nLa latitude, la longitude et le fuseau horaire (ex. : Asia/Seoul) sont facultatifs. Sans eux, seules les villes connues s’affichent sur la carte.",
+    parseFail:"Aucune information de ville trouvée. Vérifiez le format.",
+    man:" millions", hour:" heures", month:" mois", deg:"°C", pct:"%",
+    mdSaved:"Appliqué."
+  },
+  "zh-CN":{
+    language:"语言", fontSize:"字体大小", small:"小", medium:"中", large:"大",
+    aboutText:"City 120 是一款帮助您轻松了解 120 万以上世界主要城市环境的服务。",
+    close:"关闭", editMd:"编辑 Markdown", download:"下载 Markdown", upload:"上传 Markdown",
+    resetView:"重置视图", hint:"单击图钉打开城市信息 · 拖动平移，双指或滚轮缩放",
+    totalScore:"综合得分 / 10", basicInfo:"基本信息", scores:"评分",
+    editMdTitle:"城市信息 Markdown", apply:"应用",
+    country:"国家", temp:"年平均温度", hum:"年平均湿度", sun:"年日照时长",
+    pop:"人口（都市圈）", metroStations:"轨道交通车站数", foreignTotal:"居留外国人（全国）", foreignTop:"最多居留外国人国籍",     foreignTop5:"前五大居留外国人国籍", internet:"日均互联网使用时间", infant:"婴儿死亡率", fertility:"总和生育率", station:"站", searchPlaceholder:"搜索城市", searchNoResult:"无结果", hdi:"国家 HDI", pisa:"PISA 分数", epi:"EF EPI（英语能力）", fitw:"Freedom in the World", goc:"Global Organized Crime Index", vat:"VAT",
+    precipOver360:"降水量超过 360 毫米的月份数", humOver72:"湿度超过 72% 的月份数",
+    precipUnder24:"降水量低于 24 毫米的月份数", humUnder24:"湿度低于 24% 的月份数",
+    tempOver36:"气温超过 36°C 的月份数", tempUnder0:"气温低于 0°C 的月份数",
+    sTemp:"温度分", sHum:"湿度分", sSun:"日照分",
+    sPrecip:"降水极端月份分", sHumM:"湿度极端月份分", sTempM:"温度极端月份分",
+    sHdi:"国家 HDI 分", sPisa:"PISA 分", sEpi:"EF EPI 分", sFitw:"Freedom in the World 分", sGoc:"Global Organized Crime Index 分", sVat:"VAT 分", sInfant:"婴儿死亡率分", sFert:"生育率分",
+    burgerKing:"汉堡王门店数", papaJohns:"棒约翰门店数", sBurger:"汉堡王门店数分", sPapa:"棒约翰门店数分",
+    monthsNote:"每项从 10 分开始。温度以 23°C、湿度以 55% 为基准，每偏离 0.5°C 或 1% 扣 0.2 分。日照以 2100 小时为基准，每相差 100 小时扣 0.4 分。极端月份每月扣 1 分。国家 HDI 以 0.90 为基准，每低 0.05 扣 1 分，高于 0.90 加 1 分。PISA 以 480 分、EF EPI 以 580 分、Freedom in the World 以 70 分为基准，每 10 分 PISA、20 分 EF EPI 或 5 分 Freedom in the World 加减 0.2 分。Global Organized Crime Index 以 3.75 分为基准，每高 0.5 分扣 0.2 分，每低 0.5 分加 0.2 分。VAT 以 10% 为基准，每高 1% 扣 0.4 分，每低 1% 加 0.4 分。所有分数不低于 0 分。婴儿死亡率以 4.5 为基准，每高 0.5 扣 0.2 分，每低 0.5 加 0.2 分。总和生育率以 2.00 为基准，每高 0.8 加 0.2 分，每低 0.8 扣 0.2 分。汉堡王以 50 家门店为基准，每增加 50 家加 0.1 分，每减少 40 家扣 0.1 分。棒约翰以 25 家门店为基准，每增加 25 家加 0.1 分，每减少 25 家扣 0.1 分。综合得分是十六项分数的平均值。",
+    mdHint:"格式：'#' 后写城市名，下面写 '项目: 值' 行。单位可写可不写（例如 18.3°C、46%、2940 小时、125 万人）。PISA 分数和 EF EPI 分数用相同格式。\n纬度、经度和时区（如 Asia/Seoul）为可选项。没有时，已知城市才会在地图上显示。",
+    parseFail:"未找到城市信息。请检查格式。",
+    man:"万人", hour:"小时", month:"个月", deg:"°C", pct:"%",
+    mdSaved:"已应用。"
+  },
+  "zh-TW":{
+    language:"語言", fontSize:"字體大小", small:"小", medium:"中", large:"大",
+    aboutText:"City 120 是一款幫助你輕鬆瞭解 120 萬以上世界主要城市環境的服務。",
+    close:"關閉", editMd:"編輯 Markdown", download:"下載 Markdown", upload:"上傳 Markdown",
+    resetView:"重設畫面", hint:"點按圖釘開啟城市資訊 · 拖曳平移，雙指或滾輪縮放",
+    totalScore:"綜合分數 / 10", basicInfo:"基本資訊", scores:"評分",
+    editMdTitle:"城市資訊 Markdown", apply:"套用",
+    country:"國家", temp:"年平均溫度", hum:"年平均濕度", sun:"年日照時長",
+    pop:"人口（都會圈）", metroStations:"軌道交通車站數", foreignTotal:"居留外國人（全國）", foreignTop:"最多居留外國人國籍",     foreignTop5:"前五大居留外國人國籍", internet:"每日平均上網時間", infant:"嬰兒死亡率", fertility:"總和生育率", station:"站", searchPlaceholder:"搜尋城市", searchNoResult:"沒有結果", hdi:"國家 HDI", pisa:"PISA 分數", epi:"EF EPI（英語能力）", fitw:"Freedom in the World", goc:"Global Organized Crime Index", vat:"VAT",
+    precipOver360:"降水量超過 360 毫米的月份數", humOver72:"濕度超過 72% 的月份數",
+    precipUnder24:"降水量低於 24 毫米的月份數", humUnder24:"濕度低於 24% 的月份數",
+    tempOver36:"氣溫超過 36°C 的月份數", tempUnder0:"氣溫低於 0°C 的月份數",
+    sTemp:"溫度分數", sHum:"濕度分數", sSun:"日照分數",
+    sPrecip:"降水極端月份分數", sHumM:"濕度極端月份分數", sTempM:"溫度極端月份分數",
+    sHdi:"國家 HDI 分數", sPisa:"PISA 分數", sEpi:"EF EPI 分數", sFitw:"Freedom in the World 分數", sGoc:"Global Organized Crime Index 分數", sVat:"VAT 分數", sInfant:"嬰兒死亡率分數", sFert:"生育率分數",
+    burgerKing:"漢堡王門市數", papaJohns:"棒約翰門市數", sBurger:"漢堡王門市數分數", sPapa:"棒約翰門市數分數",
+    monthsNote:"每一項都從 10 分開始。溫度以 23°C、濕度以 55% 為基準，每偏離 0.5°C 或 1% 扣 0.2 分。日照以 2100 小時為基準，每相差 100 小時扣 0.4 分。極端月份每月扣 1 分。國家 HDI 以 0.90 為基準，每低 0.05 扣 1 分，高於 0.90 加 1 分。PISA 以 480 分、EF EPI 以 580 分、Freedom in the World 以 70 分為基準，每 10 分 PISA、20 分 EF EPI 或 5 分 Freedom in the World 加減 0.2 分。Global Organized Crime Index 以 3.75 分為基準，每高 0.5 分扣 0.2 分，每低 0.5 分加 0.2 分。VAT 以 10% 為基準，每高 1% 扣 0.4 分，每低 1% 加 0.4 分。所有分數不低於 0 分。嬰兒死亡率以 4.5 為基準，每高 0.5 扣 0.2 分，每低 0.5 加 0.2 分。總和生育率以 2.00 為基準，每高 0.8 加 0.2 分，每低 0.8 扣 0.2 分。漢堡王以 50 家門市為基準，每增加 50 家加 0.1 分，每減少 40 家扣 0.1 分。棒約翰以 25 家門市為基準，每增加 25 家加 0.1 分，每減少 25 家扣 0.1 分。總分是十六項分數的平均值。",
+    mdHint:"格式：'#' 後寫城市名稱，下面寫 '項目: 值' 行。單位可寫可不寫（例如 18.3°C、46%、2940 小時、125 萬人）。PISA 分數和 EF EPI 分數用相同格式。\n緯度、經度和時區（如 Asia/Seoul）為選填項。沒有時，已知城市才會出現在地圖上。",
+    parseFail:"找不到城市資訊。請檢查格式。",
+    man:"萬人", hour:"小時", month:"個月", deg:"°C", pct:"%",
+    mdSaved:"已套用。"
+  },
+  yue:{
+    language:"語言", fontSize:"字體大小", small:"細", medium:"中", large:"大",
+    aboutText:"City 120 係一個幫你輕鬆了解人口超過 120 萬嘅世界主要城市環境嘅服務。",
+    close:"關閉", editMd:"編輯 Markdown", download:"下載 Markdown", upload:"上傳 Markdown",
+    resetView:"重設畫面", hint:"撳圖釘開城市資料 · 拖嚟移動，雙指或者滾輪放大",
+    totalScore:"總分 / 10", basicInfo:"基本資料", scores:"評分",
+    editMdTitle:"城市資料 Markdown", apply:"套用",
+    country:"國家", temp:"年平均溫度", hum:"年平均濕度", sun:"全年日照",
+    pop:"人口（都會區）", metroStations:"軌道交通站數", foreignTotal:"居留外國人（全國）", foreignTop:"最多居留外國人國籍",     foreignTop5:"五大居留外國人國籍", internet:"每日平均上網時間", infant:"嬰兒死亡率", fertility:"總和生育率", station:"站", searchPlaceholder:"搵城市", searchNoResult:"冇結果", hdi:"國家 HDI", pisa:"PISA 分數", epi:"EF EPI（英文能力）", fitw:"Freedom in the World", goc:"Global Organized Crime Index", vat:"VAT",
+    precipOver360:"降雨量超過 360 毫米嘅月份數", humOver72:"濕度超過 72% 嘅月份數",
+    precipUnder24:"降雨量低過 24 毫米嘅月份數", humUnder24:"濕度低過 24% 嘅月份數",
+    tempOver36:"氣溫超過 36°C 嘅月份數", tempUnder0:"氣溫低過 0°C 嘅月份數",
+    sTemp:"溫度分數", sHum:"濕度分數", sSun:"日照分數",
+    sPrecip:"降雨極端月份分數", sHumM:"濕度極端月份分數", sTempM:"氣溫極端月份分數",
+    sHdi:"國家 HDI 分數", sPisa:"PISA 分數", sEpi:"EF EPI 分數", sFitw:"Freedom in the World 分數", sGoc:"Global Organized Crime Index 分數", sVat:"VAT 分數", sInfant:"嬰兒死亡率分數", sFert:"生育率分數",
+    burgerKing:"漢堡王分店數", papaJohns:"棒約翰分店數", sBurger:"漢堡王分店數分數", sPapa:"棒約翰分店數分數",
+    monthsNote:"每一項都由 10 分開始。溫度以 23°C、濕度以 55% 做基準，每偏離 0.5°C 或者 1% 就扣 0.2 分。日照以 2100 小時做基準，每差 100 小時扣 0.4 分。極端月份個月計扣 1 分。國家 HDI 以 0.90 做基準，每低 0.05 扣 1 分，高過 0.90 加 1 分。PISA 以 480 分、EF EPI 以 580 分、Freedom in the World 以 70 分做基準，每 10 分 PISA、20 分 EF EPI 或者 5 分 Freedom in the World 加減 0.2 分。Global Organized Crime Index 以 3.75 分做基準，每高 0.5 分扣 0.2 分，每低 0.5 分加 0.2 分。VAT 以 10% 做基準，每高 1% 扣 0.4 分，每低 1% 加 0.4 分。所有分數唔會低過 0 分。嬰兒死亡率以 4.5 做基準，每高 0.5 扣 0.2 分，每低 0.5 加 0.2 分。總和生育率以 2.00 做基準，每高 0.8 加 0.2 分，每低 0.8 扣 0.2 分。漢堡王以 50 間分店做基準，每多 50 間加 0.1 分，每少 40 間扣 0.1 分。棒約翰以 25 間分店做基準，每多 25 間加 0.1 分，每少 25 間扣 0.1 分。總分係十六項分數嘅平均。",
+    mdHint:"格式：'#' 之後寫城市名，下面寫 '項目: 值' 行。單位寫唔寫都得（例如 18.3°C、46%、2940 小時、125 萬人）。PISA 分數同 EF EPI 分數用一樣格式。\n緯度、經度同埋時區（例如 Asia/Seoul）係選填。冇嘅話，只有已知城市先會喺地圖出現。",
+    parseFail:"搵唔到城市資料。請檢查格式。",
+    man:"萬人", hour:"小時", month:"個月", deg:"°C", pct:"%",
+    mdSaved:"套用咗。"
+  },
+  kk:{
+    language:"Тіл", fontSize:"Қаріп өлшемі", small:"Кіші", medium:"Орташа", large:"Үлкен",
+    aboutText:"City 120 — халқы 1,2 миллионнан асатын әлемнің ірі қалаларының қоршаған ортасын оңай білуге көмектесетін қызмет.",
+    close:"Жабу", editMd:"Markdown өңдеу", download:"Markdown жүктеп алу", upload:"Markdown жүктеу",
+    resetView:"Көріністі қалпына келтіру", hint:"Қала ақпаратын ашу үшін түйреуішті басыңыз · Сүйреп жылжыту, екі саусақпен немесе дөңгелекпен үлкейту",
+    totalScore:"Жалпы балл / 10", basicInfo:"Негізгі ақпарат", scores:"Бағалар",
+    editMdTitle:"Қала ақпаратының Markdown файлы", apply:"Қолдану",
+    country:"Ел", temp:"Жылдық орташа температура", hum:"Жылдық орташа ылғалдылық", sun:"Жылдық күн сәулесі",
+    pop:"Халық саны (метрополия)", metroStations:"Метро және трамвай станциялары", foreignTotal:"Шетелдік тұрғындар (ел бойынша)", foreignTop:"Ең үлкен шетелдік азаматтық",     foreignTop5:"Үздік 5 шетелдік азаматтық", internet:"Күнделікті интернет қолдану уақыты", infant:"Нәресте өлімі", fertility:"Жалпы туу коэффициенті", station:" станция", searchPlaceholder:"Қала іздеу", searchNoResult:"Нәтиже жоқ", hdi:"Елдің HDI көрсеткіші", pisa:"PISA балы", epi:"EF EPI (ағылшын тілі)", fitw:"Freedom in the World", goc:"Global Organized Crime Index", vat:"VAT",
+    precipOver360:"Жауын-шашын 360 мм-ден асатын айлар саны", humOver72:"Ылғалдылық 72%-дан асатын айлар саны",
+    precipUnder24:"Жауын-шашын 24 мм-ден кем айлар саны", humUnder24:"Ылғалдылық 24%-дан кем айлар саны",
+    tempOver36:"Температура 36°C-тан жоғары айлар саны", tempUnder0:"Температура 0°C-тан төмен айлар саны",
+    sTemp:"Температура балы", sHum:"Ылғалдылық балы", sSun:"Күн сәулесі балы",
+    sPrecip:"Экстремалды жауын-шашын айларының балы", sHumM:"Экстремалды ылғалдылық айларының балы", sTempM:"Экстремалды температура айларының балы",
+    sHdi:"HDI балы", sPisa:"PISA балы", sEpi:"EF EPI балы", sFitw:"Freedom in the World балы", sGoc:"Global Organized Crime Index балы", sVat:"VAT балы", sInfant:"Нәресте өлімінің балы", sFert:"Туу коэффициентінің балы",
+    burgerKing:"Burger King мейрамханалары", papaJohns:"Papa Johns мейрамханалары", sBurger:"Burger King балы", sPapa:"Papa Johns балы",
+    monthsNote:"әр көрсеткіш 10 балдан басталады. Температура үшін бастапқы мән 23°C, ылғалдылық үшін 55%; әр 0,5°C немесе 1% ауытқу үшін 0,2 балл алынады. Күн сәулесі үшін бастапқы мән 2100 сағат; әр 100 сағат айырмашылық үшін 0,4 балл алынады. Экстремалды ай әр ай сайын 1 балл алып тастайды. Елдің HDI көрсеткішінің бастапқы мәні 0,90: әр 0,05 төмен болған сайын 1 балл алынады, 0,90-нан жоғары мән 1 балл қосады. PISA үшін бастапқы мән 480, EF EPI үшін 580, Freedom in the World үшін 70 балл; әр 10 PISA балы, 20 EF EPI балы немесе 5 Freedom in the World балы үшін 0,2 балл қосылады немесе алынады. Global Organized Crime Index үшін бастапқы мән 3,75 балл: әр 0,5 балл жоғары болған сайын 0,2 балл алынады, әр 0,5 балл төмен болған сайын 0,2 балл қосылады. VAT үшін бастапқы мән 10%: әр 1% жоғары болған сайын 0,4 балл алынады, әр 1% төмен болған сайын 0,4 балл қосылады. Барлық баллдар 0-ден төмен түспейді. Нәресте өлімі үшін бастапқы мән 4,5: әр 0,5 жоғары болған сайын 0,2 балл алынады, әр 0,5 төмен болған сайын 0,2 балл қосылады. Жалпы туу коэффициенті үшін бастапқы мән 2,00: әр 0,8 жоғары болған сайын 0,2 балл қосылады, әр 0,8 төмен болған сайын 0,2 балл алынады. Burger King үшін бастапқы мән 50 мейрамхана: әр 50 артық болған сайын 0,1 балл қосылады, ал әр 40 кем болған сайын 0,1 балл алынады. Papa Johns үшін бастапқы мән 25 мейрамхана: әр 25 артық болған сайын 0,1 балл қосылады, ал әр 25 кем болған сайын 0,1 балл алынады. Жалпы балл — он алты көрсеткіштің орташа мәні.",
+    mdHint:"Пішімі: қала атауы '#' белгісінен кейін жазылады, төменде 'өріс: мән' жолдары болады. Өлшем бірліктері міндетті емес (мысалы, 18,3°C, 46%, 2940 сағат, 125 млн). PISA балы мен EF EPI балы да дәл осылай жазылады.\nЕндік, бойлық және уақыт белдеуі (мысалы, Asia/Seoul) міндетті емес. Олар болмаса, картада тек белгілі қалалар ғана көрсетіледі.",
+    parseFail:"Қала ақпараты табылмады. Пішімді тексеріңіз.",
+    man:" млн адам", hour:" сағат", month:" ай", deg:"°C", pct:"%",
+    mdSaved:"Қолданылды."
+  },
+  es:{
+    language:"Idioma", fontSize:"Tamaño del texto", small:"Pequeño", medium:"Mediano", large:"Grande",
+    aboutText:"City 120 es un servicio que te ayuda a conocer fácilmente el entorno de las principales ciudades del mundo con más de 1,2 millones de habitantes.",
+    close:"Cerrar", editMd:"Editar Markdown", download:"Descargar Markdown", upload:"Subir Markdown",
+    resetView:"Restablecer vista", hint:"Haz clic en una chincheta para abrir la información de la ciudad · Arrastra para moverte, pellizca o usa la rueda para ampliar",
+    totalScore:"Puntuación total / 10", basicInfo:"Información básica", scores:"Puntuaciones",
+    editMdTitle:"Markdown de información de la ciudad", apply:"Aplicar",
+    country:"País", temp:"Temperatura media anual", hum:"Humedad media anual", sun:"Horas de sol al año",
+    pop:"Población (área metropolitana)", metroStations:"Estaciones de metro y tranvía", foreignTotal:"Residentes extranjeros (país)", foreignTop:"Mayor nacionalidad extranjera",     foreignTop5:"5 principales nacionalidades extranjeras", internet:"Uso diario medio de internet", infant:"Mortalidad infantil", fertility:"Tasa de fecundidad total", station:" estaciones", searchPlaceholder:"Buscar ciudades", searchNoResult:"Sin resultados", hdi:"IDH del país", pisa:"Puntuación PISA", epi:"EF EPI (nivel de inglés)", fitw:"Freedom in the World", goc:"Global Organized Crime Index", vat:"VAT",
+    precipOver360:"Meses con precipitaciones superiores a 360 mm", humOver72:"Meses con humedad superior al 72 %",
+    precipUnder24:"Meses con precipitaciones inferiores a 24 mm", humUnder24:"Meses con humedad inferior al 24 %",
+    tempOver36:"Meses por encima de 36 °C", tempUnder0:"Meses por debajo de 0 °C",
+    sTemp:"Puntuación de temperatura", sHum:"Puntuación de humedad", sSun:"Puntuación de sol",
+    sPrecip:"Puntuación de meses extremos de lluvia", sHumM:"Puntuación de meses extremos de humedad", sTempM:"Puntuación de meses extremos de temperatura",
+    sHdi:"Puntuación del IDH", sPisa:"Puntuación PISA", sEpi:"Puntuación EF EPI", sFitw:"Puntuación Freedom in the World", sGoc:"Puntuación Global Organized Crime Index", sVat:"Puntuación VAT", sInfant:"Puntuación de mortalidad infantil", sFert:"Puntuación de fecundidad",
+    burgerKing:"Restaurantes Burger King", papaJohns:"Restaurantes Papa Johns", sBurger:"Puntuación Burger King", sPapa:"Puntuación Papa Johns",
+    monthsNote:"Cada puntuación empieza en 10 puntos. La temperatura de referencia es 23 °C y la humedad de referencia es el 55 %; cada desviación de 0,5 °C o del 1 % resta 0,2 puntos. El sol usa 2100 horas como referencia; cada diferencia de 100 horas resta 0,4 puntos. Cada mes extremo resta 1 punto. El IDH del país usa 0,90 como referencia: cada 0,05 por debajo resta 1 punto y un valor superior a 0,90 suma 1 punto. PISA, EF EPI y Freedom in the World usan 480, 580 y 70 puntos como referencia; cada 10 puntos de PISA, 20 de EF EPI o 5 de Freedom in the World suma o resta 0,2 puntos. El Global Organized Crime Index usa 3,75 puntos como referencia; cada 0,5 puntos por encima resta 0,2 puntos y cada 0,5 por debajo suma 0,2 puntos. El VAT usa el 10 % como referencia; cada 1 % por encima resta 0,4 puntos y cada 1 % por debajo suma 0,4 puntos. Todas las puntuaciones nunca bajan de 0. La mortalidad infantil usa 4,5 como referencia; cada 0,5 por encima resta 0,2 puntos y cada 0,5 por debajo suma 0,2 puntos. La tasa de fecundidad total usa 2,00 como referencia; cada 0,8 por encima suma 0,2 puntos y cada 0,8 por debajo resta 0,2 puntos. Burger King usa 50 restaurantes como referencia: cada 50 por encima suma 0,1 puntos y cada 40 por debajo resta 0,1 puntos. Papa Johns usa 25 restaurantes como referencia: cada 25 por encima suma 0,1 puntos y cada 25 por debajo resta 0,1 puntos. La puntuación total es la media de las dieciséis puntuaciones.",
+    mdHint:"Formato: el nombre de la ciudad después de '#', y debajo líneas 'campo: valor'. Las unidades son opcionales (p. ej., 18,3 °C, 46 %, 2940 horas, 125 millones). Las puntuaciones PISA y EF EPI usan el mismo formato.\nLa latitud, la longitud y la zona horaria (p. ej., Asia/Seoul) son opcionales. Sin ellas, solo aparecen en el mapa las ciudades conocidas.",
+    parseFail:"No se encontró información de la ciudad. Revisa el formato.",
+    man:" millones", hour:" horas", month:" meses", deg:"°C", pct:"%",
+    mdSaved:"Aplicado."
+
+  }
+};
+let lang = localStorage.getItem("city120-lang") || "ko";
+function t(k){ return (STR[lang] && STR[lang][k]) || STR.ko[k] || k; }
+
+/* ================= data ================= */
+const LOCALE = {ko:"ko-KR", en:"en-US", th:"th-TH", ja:"ja-JP", ru:"ru-RU", pl:"pl-PL", fr:"fr-FR", "zh-CN":"zh-CN", "zh-TW":"zh-TW", yue:"yue-Hant-HK", kk:"kk-KZ", es:"es-ES"};
+/* city and country names per language (key: canonical Korean name stored in markdown) */
+const NAMES = {
+  "예루살렘":{ko:"예루살렘", en:"Jerusalem", th:"เยรูซาเล็ม", ja:"エルサレム", ru:"Иерусалим", pl:"Jerozolima", fr:"Jérusalem", "zh-CN":"耶路撒冷", "zh-TW":"耶路撒冷", yue:"耶路撒冷", kk:"Иерусалим", es:"Jerusalén"},
+  "서울":{ko:"서울", en:"Seoul", th:"โซล", ja:"ソウル", ru:"Сеул", pl:"Seul", fr:"Séoul", "zh-CN":"首尔", "zh-TW":"首爾", yue:"首爾", kk:"Сеул", es:"Seúl"},
+  "방콕":{ko:"방콕", en:"Bangkok", th:"กรุงเทพฯ", ja:"バンコク", ru:"Бангкок", pl:"Bangkok", fr:"Bangkok", "zh-CN":"曼谷", "zh-TW":"曼谷", yue:"曼谷", kk:"Бангкок", es:"Bangkok"},
+  "인천":{ko:"인천", en:"Incheon", th:"อินชอน", ja:"仁川", ru:"Инчхон", pl:"Inczon", fr:"Incheon", "zh-CN":"仁川", "zh-TW":"仁川", yue:"仁川", kk:"Инчхон", es:"Incheon"},
+  "수원":{ko:"수원", en:"Suwon", th:"ซูวอน", ja:"水原", ru:"Сувон", pl:"Suwon", fr:"Suwon", "zh-CN":"水原", "zh-TW":"水原", yue:"水原", kk:"Сувон", es:"Suwon"},
+  "대구":{ko:"대구", en:"Daegu", th:"แดกู", ja:"大邱", ru:"Тэгу", pl:"Daegu", fr:"Daegu", "zh-CN":"大邱", "zh-TW":"大邱", yue:"大邱", kk:"Дэгу", es:"Daegu"}
+};
+const COUNTRIES = {
+  "이스라엘":{ko:"이스라엘", en:"Israel", th:"อิสราเอล", ja:"イスラエル", ru:"Израиль", pl:"Izrael", fr:"Israël", "zh-CN":"以色列", "zh-TW":"以色列", yue:"以色列", kk:"Израиль", es:"Israel"},
+  "대한민국":{ko:"대한민국", en:"South Korea", th:"เกาหลีใต้", ja:"韓国", ru:"Южная Корея", pl:"Korea Południowa", fr:"Corée du Sud", "zh-CN":"韩国", "zh-TW":"韓國", yue:"韓國", kk:"Оңтүстік Корея", es:"Corea del Sur"},
+  "태국":{ko:"태국", en:"Thailand", th:"ประเทศไทย", ja:"タイ", ru:"Таиланд", pl:"Tajlandia", fr:"Thaïlande", "zh-CN":"泰国", "zh-TW":"泰國", yue:"泰國", kk:"Тайланд", es:"Tailandia"}
+};
+/* Foreign nationalities shown after the population. Keys are canonical
+   Korean names, so a markdown file stays readable in every language. */
+const NATIONALS = {
+  "중국":{ko:"중국", en:"China", th:"จีน", ja:"中国", ru:"Китай", pl:"Chiny", fr:"Chine", "zh-CN":"中国", "zh-TW":"中國", yue:"中國", kk:"Қытай", es:"China"},
+  "베트남":{ko:"베트남", en:"Vietnam", th:"เวียดนาม", ja:"ベトナム", ru:"Вьетнам", pl:"Wietnam", fr:"Viêt Nam", "zh-CN":"越南", "zh-TW":"越南", yue:"越南", kk:"Вьетнам", es:"Vietnam"},
+  "미국":{ko:"미국", en:"United States", th:"สหรัฐอเมริกา", ja:"アメリカ", ru:"США", pl:"Stany Zjednoczone", fr:"États-Unis", "zh-CN":"美国", "zh-TW":"美國", yue:"美國", kk:"АҚШ", es:"Estados Unidos"},
+  "태국":{ko:"태국", en:"Thailand", th:"ประเทศไทย", ja:"タイ", ru:"Таиланд", pl:"Tajlandia", fr:"Thaïlande", "zh-CN":"泰国", "zh-TW":"泰國", yue:"泰國", kk:"Тайланд", es:"Tailandia"},
+  "우즈베키스탄":{ko:"우즈베키스탄", en:"Uzbekistan", th:"อุซเบกิสถาน", ja:"ウズベキスタン", ru:"Узбекистан", pl:"Uzbekistan", fr:"Ouzbékistan", "zh-CN":"乌兹别克斯坦", "zh-TW":"烏茲別克", yue:"烏茲別克", kk:"Өзбекстан", es:"Uzbekistán"},
+  "미얀마":{ko:"미얀마", en:"Myanmar", th:"เมียนมา", ja:"ミャンマー", ru:"Мьянма", pl:"Mjanma", fr:"Myanmar", "zh-CN":"缅甸", "zh-TW":"緬甸", yue:"緬甸", kk:"Мьянма", es:"Myanmar"},
+  "캄보디아":{ko:"캄보디아", en:"Cambodia", th:"กัมพูชา", ja:"カンボジア", ru:"Камбоджа", pl:"Kambodża", fr:"Cambodge", "zh-CN":"柬埔寨", "zh-TW":"柬埔寨", yue:"柬埔寨", kk:"Камбоджа", es:"Camboya"},
+  "라오스":{ko:"라오스", en:"Laos", th:"ลาว", ja:"ラオス", ru:"Лаос", pl:"Laos", fr:"Laos", "zh-CN":"老挝", "zh-TW":"寮國", yue:"寮國", kk:"Лаос", es:"Laos"},
+  "영국":{ko:"영국", en:"United Kingdom", th:"สหราชอาณาจักร", ja:"イギリス", ru:"Великобритания", pl:"Wielka Brytania", fr:"Royaume-Uni", "zh-CN":"英国", "zh-TW":"英國", yue:"英國", kk:"Ұлыбритания", es:"Reino Unido"},
+  "일본":{ko:"일본", en:"Japan", th:"ญี่ปุ่น", ja:"日本", ru:"Япония", pl:"Japonia", fr:"Japon", "zh-CN":"日本", "zh-TW":"日本", yue:"日本", kk:"Жапония", es:"Japón"},
+  "인도":{ko:"인도", en:"India", th:"อินเดีย", ja:"インド", ru:"Индия", pl:"Indie", fr:"Inde", "zh-CN":"印度", "zh-TW":"印度", yue:"印度", kk:"Үндістан", es:"India"},
+  "스리랑카":{ko:"스리랑카", en:"Sri Lanka", th:"ศรีลังกา", ja:"スリランカ", ru:"Шри-Ланка", pl:"Sri Lanka", fr:"Sri Lanka", "zh-CN":"斯里兰卡", "zh-TW":"斯里蘭卡", yue:"斯里蘭卡", kk:"Шри-Ланка", es:"Sri Lanka"},
+  "필리핀":{ko:"필리핀", en:"Philippines", th:"ฟิลิปปินส์", ja:"フィリピン", ru:"Филиппины", pl:"Filipiny", fr:"Philippines", "zh-CN":"菲律宾", "zh-TW":"菲律賓", yue:"菲律賓", kk:"Филиппин", es:"Filipinas"}
+};
+const COUNTRY_DATA = {
+  "이스라엘":{pisa:437, epi:526, fitw:73, goc:5.07, vat:18, internet:7.0, infant:2.7, fertility:2.73},
+  "대한민국":{pisa:516, epi:515, fitw:83, goc:4.42, vat:10, internet:5.1, infant:2.3, fertility:0.76},
+  "태국":{pisa:410, epi:406, fitw:33, goc:6.37, vat:7, internet:7.5, infant:7.7, fertility:1.19}
+};
+function dispName(c){ const e=NAMES[c.name]; return (e && (e[lang]||e.en)) || c.name; }
+function dispCountry(c){ const e=COUNTRIES[c.country]; return (e && (e[lang]||e.en)) || c.country || ""; }
+function dispNationality(n){ const e=NATIONALS[n]; return (e && (e[lang]||e.en)) || n || ""; }
+/* Flags are display only: markdown keeps the plain text names, and the
+   panel turns a name into an emoji flag, one space, then the name. */
+const FLAGS = {
+  "이스라엘":"🇮🇱", "대한민국":"🇰🇷", "태국":"🇹🇭",
+  "중국":"🇨🇳", "베트남":"🇻🇳", "미국":"🇺🇸", "우즈베키스탄":"🇺🇿",
+  "미얀마":"🇲🇲", "캄보디아":"🇰🇭", "라오스":"🇱🇦", "영국":"🇬🇧",
+  "일본":"🇯🇵", "인도":"🇮🇳", "스리랑카":"🇱🇰", "필리핀":"🇵🇭"
+};
+function stripFlag(s){ return String(s==null?"":s).replace(/[\u{1F1E6}-\u{1F1FF}]/gu,"").trim(); }
+function flagOf(name){
+  const raw = stripFlag(name);
+  if(!raw) return "";
+  if(FLAGS[raw]) return FLAGS[raw];
+  const low = raw.toLowerCase();
+  for(const k in FLAGS){ if(k.toLowerCase()===low || dispNationality(k).toLowerCase()===low) return FLAGS[k]; }
+  return "";
+}
+function flagPrefix(name){ const f = flagOf(name); return f ? f + " " : ""; }
+function canonicalName(name, table){
+  if(!name) return name;
+  if(table[name]) return name;
+  const low = String(name).trim().toLowerCase();
+  for(const k in table){ if(k.toLowerCase()===low) return k; const vals=table[k]; for(const l in vals){ if(String(vals[l]).toLowerCase()===low) return k; } }
+  return name;
+}
+const DEFAULT_CITIES = [
+  {name:"예루살렘", country:"이스라엘", temp:18.3, hum:46, sun:2940, pop:125, hdi:0.912, pisa:437, epi:526, fitw:73, goc:5.07, vat:18,
+   precipOver360:0, humOver72:0, precipUnder24:7, humUnder24:0, tempOver36:0, tempUnder0:0,
+   burgerKing:0, papaJohns:2,
+   metro:59, foreigners:28, foreignTop:"태국", foreignTopN:5, foreignTop5:["태국","인도","중국","스리랑카","필리핀"],
+   lat:31.7683, lon:35.2137, tz:"Asia/Jerusalem"},
+  {name:"서울", country:"대한민국", temp:12.8, hum:61, sun:2143, pop:2603, hdi:0.948, pisa:516, epi:515, fitw:83, goc:4.42, vat:10,
+   precipOver360:1, humOver72:2, precipUnder24:2, humUnder24:0, tempOver36:0, tempUnder0:1,
+   burgerKing:178, papaJohns:112,
+   metro:535, foreigners:298, foreignTop:"중국", foreignTopN:98, foreignTop5:["중국","베트남","미국","태국","우즈베키스탄"],
+   lat:37.5665, lon:126.978, tz:"Asia/Seoul"},
+  {name:"방콕", country:"태국", temp:28.9, hum:73, sun:2212, pop:1740, hdi:0.796, pisa:410, epi:406, fitw:33, goc:6.37, vat:7,
+   precipOver360:0, humOver72:7, precipUnder24:3, humUnder24:0, tempOver36:0, tempUnder0:0,
+   burgerKing:52, papaJohns:0,
+   metro:194, foreigners:417, foreignTop:"미얀마", foreignTopN:98, foreignTop5:["미얀마","캄보디아","라오스","영국","일본"],
+   lat:13.7563, lon:100.5018, tz:"Asia/Bangkok"},
+  {name:"인천", country:"대한민국", temp:12.5, hum:68, sun:2227, pop:301, hdi:0.948, pisa:516, epi:515, fitw:83, goc:4.42, vat:10,
+   precipOver360:0, humOver72:4, precipUnder24:2, humUnder24:0, tempOver36:0, tempUnder0:1,
+   burgerKing:36, papaJohns:21,
+   metro:71, foreigners:298, foreignTop:"중국", foreignTopN:98, foreignTop5:["중국","베트남","미국","태국","우즈베키스탄"],
+   lat:37.4833, lon:126.6333, tz:"Asia/Seoul"},
+  {name:"수원", country:"대한민국", temp:12.5, hum:68, sun:2227, pop:123, hdi:0.948, pisa:516, epi:515, fitw:83, goc:4.42, vat:10,
+   precipOver360:1, humOver72:3, precipUnder24:1, humUnder24:0, tempOver36:0, tempUnder0:1,
+   burgerKing:62, papaJohns:31,
+   metro:68, foreigners:298, foreignTop:"중국", foreignTopN:98, foreignTop5:["중국","베트남","미국","태국","우즈베키스탄"],
+   lat:37.2666, lon:127.0166, tz:"Asia/Seoul"},
+  {name:"대구", country:"대한민국", temp:14.5, hum:59, sun:2275, pop:346, hdi:0.948, pisa:516, epi:515, fitw:83, goc:4.42, vat:10,
+   precipOver360:0, humOver72:1, precipUnder24:2, humUnder24:0, tempOver36:0, tempUnder0:0,
+   burgerKing:32, papaJohns:8,
+   metro:97, foreigners:298, foreignTop:"중국", foreignTopN:98, foreignTop5:["중국","베트남","미국","태국","우즈베키스탄"],
+   lat:35.8716, lon:128.6016, tz:"Asia/Seoul"}
+];
+/* fallback coordinates (lat, lon, tz) for well-known cities when markdown has none */
+const KNOWN = {
+  "도쿄":[35.6762,139.6503,"Asia/Tokyo"], "오사카":[34.6937,135.5023,"Asia/Tokyo"],
+  "런던":[51.5074,-0.1278,"Europe/London"], "파리":[48.8566,2.3522,"Europe/Paris"],
+  "뉴욕":[40.7128,-74.006,"America/New_York"], "로스앤젤레스":[34.0522,-118.2437,"America/Los_Angeles"],
+  "시카고":[41.8781,-87.6298,"America/Chicago"], "토론토":[43.6532,-79.3832,"America/Toronto"],
+  "시드니":[-33.8688,151.2093,"Australia/Sydney"], "멜버른":[-37.8136,144.9631,"Australia/Melbourne"],
+  "싱가포르":[1.3521,103.8198,"Asia/Singapore"], "홍콩":[22.3193,114.1694,"Asia/Hong_Kong"],
+  "베이징":[39.9042,116.4074,"Asia/Shanghai"], "상하이":[31.2304,121.4737,"Asia/Shanghai"],
+  "델리":[28.7041,77.1025,"Asia/Kolkata"], "뭄바이":[19.076,72.8777,"Asia/Kolkata"],
+  "카이로":[30.0444,31.2357,"Africa/Cairo"], "라고스":[6.5244,3.3792,"Africa/Lagos"],
+  "상파울루":[-23.5505,-46.6333,"America/Sao_Paulo"], "멕시코시티":[19.4326,-99.1332,"America/Mexico_City"],
+  "마드리드":[40.4168,-3.7038,"Europe/Madrid"], "베를린":[52.52,13.405,"Europe/Berlin"],
+  "로마":[41.9028,12.4964,"Europe/Rome"], "모스크바":[55.7558,37.6173,"Europe/Moscow"],
+  "이스탄불":[41.0082,28.9784,"Europe/Istanbul"], "두바이":[25.276987,55.296249,"Asia/Dubai"],
+  "부산":[35.1796,129.0756,"Asia/Seoul"], "인천":[37.4563,126.7052,"Asia/Seoul"], "수원":[37.2666,127.0166,"Asia/Seoul"],
+  "대구":[35.8714,128.6014,"Asia/Seoul"], "광주":[35.1595,126.8526,"Asia/Seoul"],
+  "대전":[36.3504,127.3845,"Asia/Seoul"], "울산":[35.5384,129.3114,"Asia/Seoul"],
+  "타이베이":[25.033,121.5654,"Asia/Taipei"], "하노이":[21.0278,105.8342,"Asia/Ho_Chi_Minh"],
+  "자카르타":[-6.2088,106.8456,"Asia/Jakarta"], "마닐라":[14.5995,120.9842,"Asia/Manila"],
+  "쿠알라룸푸르":[3.139,101.6869,"Asia/Kuala_Lumpur"], "나이로비":[-1.2921,36.8219,"Africa/Nairobi"],
+  "요하네스버그":[-26.2041,28.0473,"Africa/Johannesburg"], "부에노스아이레스":[-34.6037,-58.3816,"America/Argentina/Buenos_Aires"],
+  "리마":[-12.0464,-77.0428,"America/Lima"], "산티아고":[-33.4489,-70.6693,"America/Santiago"]
+};
+const EN_KNOWN = {"도쿄":"Tokyo","오사카":"Osaka","런던":"London","파리":"Paris","뉴욕":"New York","로스앤젤레스":"Los Angeles","시카고":"Chicago","토론토":"Toronto","시드니":"Sydney","멜버른":"Melbourne","싱가포르":"Singapore","홍콩":"Hong Kong","베이징":"Beijing","상하이":"Shanghai","델리":"Delhi","뭄바이":"Mumbai","카이로":"Cairo","라고스":"Lagos","상파울루":"São Paulo","멕시코시티":"Mexico City","마드리드":"Madrid","베를린":"Berlin","로마":"Rome","모스크바":"Moscow","이스탄불":"Istanbul","두바이":"Dubai","부산":"Busan","인천":"Incheon","대구":"Daegu","광주":"Gwangju","대전":"Daejeon","울산":"Ulsan","타이베이":"Taipei","하노이":"Hanoi","자카르타":"Jakarta","마닐라":"Manila","쿠알라룸푸르":"Kuala Lumpur","나이로비":"Nairobi","요하네스버그":"Johannesburg","부에노스아이레스":"Buenos Aires","리마":"Lima","산티아고":"Santiago"};
+for(const k in EN_KNOWN){ if(!NAMES[k]) NAMES[k] = {ko:k, en:EN_KNOWN[k]}; }
+let cities = loadCities();
+function loadCities(){
+  try{
+    const raw = localStorage.getItem("city120-cities-v2");
+    if(raw){ const arr = JSON.parse(raw); if(Array.isArray(arr) && arr.length){
+      arr.forEach(enrich);
+      const seen = new Set(); const uniq = [];
+      arr.forEach(c => { const k = String(c.name).toLowerCase(); if(!seen.has(k)){ seen.add(k); uniq.push(c); } });
+      const have = new Set(uniq.map(c => String(c.name).toLowerCase()));
+      JSON.parse(JSON.stringify(DEFAULT_CITIES)).forEach(d => { enrich(d); if(!have.has(d.name.toLowerCase())) uniq.push(d); });
+      return uniq;
+    } }
+  }catch(e){}
+  const base = JSON.parse(JSON.stringify(DEFAULT_CITIES));
+  base.forEach(enrich);
+  return base;
+}
+function saveCities(){
+  const seen = new Set();
+  cities = cities.filter(c => {
+    if(!c || !c.name) return false;
+    const k = String(c.name).toLowerCase();
+    if(seen.has(k)) return false;
+    seen.add(k); return true;
+  });
+  try{ localStorage.setItem("city120-cities-v2", JSON.stringify(cities)); }catch(e){}
+}
+
+/* ================= scoring =================
+   Every score starts at 10 and never falls below 0.
+   temperature: 23°C ref, −0.2 per 0.5°C away   humidity: 55% ref, −0.2 per 1% away
+   sunshine: 2100h ref, −0.4 per 100h away      extreme months: −1 per month (grouped)
+   national HDI: 0.90 ref, −1 per 0.05 below, +1 flat above 0.90
+   PISA: 480 ref, ±0.2 per 10 points            EF EPI: 580 ref, ±0.2 per 20 points
+   Freedom in the World: 70 ref, ±0.2 per 5 points
+   Global Organized Crime Index: 3.75 ref, −0.2 per 0.5 higher, +0.2 per 0.5 lower
+   VAT: 10% ref, −0.4 per 1% higher, +0.4 per 1% lower
+   infant mortality: 4.5 ref, −0.2 per 0.5 higher, +0.2 per 0.5 lower
+   fertility rate: 2.00 ref, +0.2 per 0.8 higher, −0.2 per 0.8 lower
+   Burger King: 50 ref, +0.1 per 50 higher, −0.1 per 40 lower
+   Papa Johns: 25 ref, +0.1 per 25 higher, −0.1 per 25 lower
+   total = average of the sixteen scores, capped at 10. */
+function scoreVal(x){ return Math.max(0, Math.round(x*1e6)/1e6); }
+function scoreCity(c){
+  const sTemp  = scoreVal(10 - Math.abs(c.temp-23) * 0.4);    /* 0.5°C step = 0.2 */
+  const sHum   = scoreVal(10 - Math.abs(c.hum-55)  * 0.2);    /* 1% step = 0.2 */
+  const sSun   = scoreVal(10 - Math.abs(c.sun-2100) * 0.004); /* 100h step = 0.4 */
+  const sPrecip= scoreVal(10 - ((+c.precipOver360||0) + (+c.precipUnder24||0)));
+  const sHumM  = scoreVal(10 - ((+c.humOver72||0) + (+c.humUnder24||0)));
+  const sTempM = scoreVal(10 - ((+c.tempOver36||0) + (+c.tempUnder0||0)));
+  const hdi = +c.hdi||0;
+  const sHdi   = scoreVal(hdi > 0.90 ? 11 : 10 - (0.90-hdi)*20); /* 0.05 step = 1 */
+  const sPisa  = scoreVal(10 + ((+c.pisa||0)-480) * 0.02);      /* 10 pts step = 0.2 */
+  const sEpi   = scoreVal(10 + ((+c.epi||0)-580)  * 0.01);      /* 20 pts step = 0.2 */
+  const sFitw  = scoreVal(10 + ((+c.fitw||0)-70)  * 0.04);      /* 5 pts step = 0.2 */
+  const sGoc   = scoreVal(10 + (3.75-(+c.goc||0))   * 0.4);       /* 0.5 step = 0.2, lower is better */
+  const sVat   = scoreVal(10 + (10-(+c.vat||0))     * 0.4);       /* 1% step = 0.4, lower is better */
+  /* A missing value uses its reference, so it scores 10. */
+  const infant = (c.infant==null || isNaN(c.infant)) ? 4.5 : +c.infant;
+  const fert   = (c.fertility==null || isNaN(c.fertility)) ? 2.0 : +c.fertility;
+  const sInfant= scoreVal(10 + (4.5-infant) * 0.4);               /* 0.5 step = 0.2, lower is better */
+  const sFert  = scoreVal(10 + (fert-2.0)   * 0.25);              /* 0.8 step = 0.2, higher is better */
+  const bk     = (c.burgerKing==null || isNaN(c.burgerKing)) ? 50 : +c.burgerKing;
+  const pj     = (c.papaJohns==null || isNaN(c.papaJohns)) ? 25 : +c.papaJohns;
+  const sBurger= scoreVal(bk >= 50 ? 10 + (bk-50) * 0.002 : 10 + (bk-50) * 0.0025); /* +0.1 per 50 higher, −0.1 per 40 lower */
+  const sPapa  = scoreVal(10 + (pj-25) * 0.1 / 25);              /* ±0.1 per 25 */
+  const total  = Math.min(10, scoreVal((sTemp+sHum+sSun+sPrecip+sHumM+sTempM+sHdi+sPisa+sEpi+sFitw+sGoc+sVat+sInfant+sFert+sBurger+sPapa)/16));
+  return {sTemp,sHum,sSun,sPrecip,sHumM,sTempM,sHdi,sPisa,sEpi,sFitw,sGoc,sVat,sInfant,sFert,sBurger,sPapa,total};
+}
+function fmt1(x){ return (Math.round((+x||0)*10)/10).toFixed(1); }
+function fmt2(x){ return (Math.round((+x||0)*100)/100).toFixed(2); }
+function fmtMan(v){
+  /* stored unit is 만명 (10k people). Korean/Japanese keep it; other languages show millions. */
+  if(lang==="ko" || lang==="ja") return Number(v||0).toLocaleString(LOCALE[lang]||undefined,{maximumFractionDigits:2}) + t("man");
+  return parseFloat(((+v||0)/100).toFixed(2)).toLocaleString(LOCALE[lang]||undefined,{maximumFractionDigits:2}) + t("man");
+}
+function fmtPop(c){ return fmtMan(c.pop); }
+
+/* ================= markdown ================= */
+const NUM_FIELDS = ["temp","hum","sun","pop","hdi","precipOver360","humOver72","precipUnder24","humUnder24","tempOver36","tempUnder0","lat","lon"];
+const KEYMAP = [
+  [/^국가\s*명?$|^Country$/i, "country"],
+  [/연평균\s*온도|평균\s*온도|^온도/, "temp"],
+  [/연평균\s*습도|평균\s*습도|^습도/, "hum"],
+  [/일조/, "sun"],
+  [/인구/, "pop"],
+  [/HDI/i, "hdi"],
+  [/PISA/i, "pisa"],
+  [/EF\s*EPI|영어\s*능력/i, "epi"],
+  [/Freedom\s*in\s*the\s*World|자유.*스코어|자유.*점수/i, "fitw"],
+  [/Organized\s*Crime|범죄\s*지수/i, "goc"],
+  [/^VAT$|VAT|부가가치세|부가세/i, "vat"],
+  [/360mm\s*초과.*강수|360.*초과.*강수/, "precipOver360"],
+  [/72%.*초과.*습도/, "humOver72"],
+  [/24mm\s*미만.*강수/, "precipUnder24"],
+  [/24%.*미만.*습도/, "humUnder24"],
+  [/36도\s*초과/, "tempOver36"],
+  [/영하.*미만/, "tempUnder0"],
+  [/5대.*외국인|Top\s*5.*national/i, "foreignTop5"],
+  [/최대.*외국인|Largest foreign/i, "foreignTop"],
+  [/체류\s*외국인|Foreign residents/i, "foreigners"],
+  [/도시철도|역\s*수|Metro|Light Rail|Tram/i, "metro"],
+  [/인터넷|Internet/i, "internet"],
+  [/영아\s*사망|Infant\s*mortality|Mortalité\s*infantile|Mortalidad\s*infantil/i, "infant"],
+  [/출산율|Fertility|Fécondité|Fecundidad/i, "fertility"],
+  [/버거\s*킹|Burger\s*King/i, "burgerKing"],
+  [/파파\s*존스|Papa\s*John/i, "papaJohns"],
+  [/위도|lat/i, "lat"],
+  [/경도|lon|lng/i, "lon"],
+  [/시간대|타임존|timezone|tz/i, "tz"]
+];
+function parseNum(v){
+  if(v==null) return NaN;
+  const m = String(v).replace(/,/g,"").match(/-?\d+(\.\d+)?/);
+  return m ? parseFloat(m[0]) : NaN;
+}
+function parseMarkdown(text){
+  const out = [];
+  const blocks = String(text).split(/^#\s+/m).slice(1);
+  for(const block of blocks){
+    const lines = block.split(/\r?\n/);
+    const name = (lines.shift()||"").trim();
+    if(!name) continue;
+    const c = {name};
+    for(const raw of lines){
+      const line = raw.replace(/^\s*[-*]\s*/,"").trim();
+      if(!line) continue;
+      const idx = line.indexOf(":");
+      const idx2 = line.indexOf("：");
+      const cut = idx>=0 ? idx : idx2;
+      if(cut<0) continue;
+      const key = line.slice(0,cut).trim(), val = line.slice(cut+1).trim();
+      let field = null;
+      for(const [re,f] of KEYMAP){ if(re.test(key)){ field=f; break; } }
+      if(!field) continue;
+      if(field==="country" || field==="tz" || field==="foreignTop" || field==="foreignTop5"){ c[field]=val; }
+      else { const n = parseNum(val); if(!isNaN(n)) c[field]=field==="pop" ? parsePop(val,n) : n; }
+    }
+    /* table-style fallback: | 도시명 | ... | handled by headings above only */
+    enrich(c);
+    out.push(c);
+  }
+  return out;
+}
+function parsePop(val,n){
+  /* unit is 만명(10k). If a plain head-count is given (>=10000 and no 만), convert. */
+  if(String(val).indexOf("만")<0 && n>=10000) return Math.round(n/1000)/10;
+  return n;
+}
+function enrich(c){
+  c.name = canonicalName(c.name, NAMES);
+  c.country = canonicalName(stripFlag(c.country || ""), COUNTRIES);
+  const known = KNOWN[c.name];
+  if(c.lat==null && known) c.lat = known[0];
+  if(c.lon==null && known) c.lon = known[1];
+  if(!c.tz && known) c.tz = known[2];
+  /* Cities saved before a new field existed take the built-in value. */
+  const def = DEFAULT_CITIES.find(d => d.name === c.name);
+  if(def){
+    ["metro","foreigners","foreignTop","foreignTopN","foreignTop5","burgerKing","papaJohns"].forEach(f => {
+      if(c[f]==null && def[f]!=null) c[f] = Array.isArray(def[f]) ? def[f].slice() : def[f];
+    });
+  }
+  if(typeof c.foreignTop === "string"){
+    const raw = stripFlag(c.foreignTop);
+    const cut = raw.search(/[\(（]/);
+    const num = raw.match(/([\d.,]+)/);
+    c.foreignTop = (cut >= 0 ? raw.slice(0, cut) : raw).trim();
+    if(num && !c.foreignTopN) c.foreignTopN = parsePop(num[1], parseNum(num[1]));
+  }
+  if(c.foreignTop) c.foreignTop = canonicalName(stripFlag(c.foreignTop), NATIONALS);
+  if(typeof c.foreignTop5 === "string") c.foreignTop5 = c.foreignTop5.split(/\s*[,，、\/]\s*/);
+  if(Array.isArray(c.foreignTop5)) c.foreignTop5 = c.foreignTop5.map(n => canonicalName(stripFlag(String(n)), NATIONALS)).filter(Boolean);
+  const cd = COUNTRY_DATA[c.country];
+  if(cd){
+    if(c.pisa==null || isNaN(c.pisa)) c.pisa = cd.pisa;
+    if(c.epi==null || isNaN(c.epi)) c.epi = cd.epi;
+    if(c.fitw==null || isNaN(c.fitw)) c.fitw = cd.fitw;
+    if(c.goc==null || isNaN(c.goc)) c.goc = cd.goc;
+    if(c.vat==null || isNaN(c.vat)) c.vat = cd.vat;
+    if((c.internet==null || isNaN(c.internet)) && cd.internet!=null) c.internet = cd.internet;
+    if((c.infant==null || isNaN(c.infant)) && cd.infant!=null) c.infant = cd.infant;
+    if((c.fertility==null || isNaN(c.fertility)) && cd.fertility!=null) c.fertility = cd.fertility;
+  }
+  for(const f of ["temp","hum","sun","pop","hdi","pisa","epi","fitw","goc","vat","precipOver360","humOver72","precipUnder24","humUnder24","tempOver36","tempUnder0"])
+    if(c[f]==null || isNaN(c[f])) c[f] = 0;
+  if(!c.country) c.country = "";
+  if(!c.tz) c.tz = "";
+}
+function toMarkdown(list){
+  /* markdown files always keep the canonical Korean labels and names,
+     so a file downloaded in one language still parses in another. */
+  return list.map(c => [
+    "# " + c.name,
+    "- 국가명: " + (c.country||""),
+    "- 도시철도 역 수: " + (c.metro||0),
+    "- 연평균 온도: " + c.temp + "도",
+    "- 연평균 습도: " + c.hum + "%",
+    "- 연 일조량: " + c.sun + "시간",
+    "- 인구 (광역권): " + c.pop + "만명",
+    "- 체류 외국인 수 (전국): " + (c.foreigners||0) + "만명",
+    "- 최대 규모 체류 외국인 국적: " + (c.foreignTop||"") + (c.foreignTopN ? " (" + c.foreignTopN + "만명)" : ""),
+    "- 5대 체류 외국인 국적: " + ((c.foreignTop5||[]).join(", ")),
+    "- 일 평균 인터넷 사용 시간: " + (c.internet==null ? "" : c.internet + "시간"),
+    "- 영아 사망률: " + (c.infant==null ? "" : c.infant),
+    "- 합계 출산율: " + (c.fertility==null ? "" : c.fertility),
+    "- 국가 HDI: " + c.hdi,
+    "- PISA 점수: " + c.pisa,
+    "- EF EPI (영어 능력): " + c.epi,
+    "- Freedom in the World: " + c.fitw,
+    "- Global Organized Crime Index: " + c.goc,
+    "- VAT: " + c.vat + "%",
+    "- 360mm 초과 강수 개월 수: " + c.precipOver360,
+    "- 72% 초과 습도 개월 수: " + c.humOver72,
+    "- 24mm 미만 강수 개월 수: " + c.precipUnder24,
+    "- 24% 미만 습도 개월 수: " + c.humUnder24,
+    "- 영상 36도 초과 개월 수: " + c.tempOver36,
+    "- 영하 0도 미만 개월 수: " + c.tempUnder0,
+    "- 버거킹 점포 수: " + (c.burgerKing==null ? "" : c.burgerKing),
+    "- 파파존스 점포 수: " + (c.papaJohns==null ? "" : c.papaJohns),
+    "- 위도: " + (c.lat!=null?c.lat:""),
+    "- 경도: " + (c.lon!=null?c.lon:""),
+    "- 시간대: " + (c.tz||"")
+  ].join("\n")).join("\n\n") + "\n";
+}
+function downloadMarkdown(){
+  const blob = new Blob([toMarkdown(cities)], {type:"text/markdown;charset=utf-8"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "city120.md";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 2000);
+}
+
+/* ================= map ================= */
+const worldEl = document.getElementById("world");
+const svgEl = document.getElementById("worldSvg");
+const landG = document.getElementById("landG");
+const gridG = document.getElementById("gridG");
+const leadersG = document.getElementById("leadersG");
+const pinsG = document.getElementById("pinsG");
+function drawFallbackGrid(){
+  let d = "";
+  for(let lon=-180; lon<=180; lon+=15){ const x=((lon+180)/360*1200).toFixed(1); d += "M"+x+" 0V600 "; }
+  for(let lat=-75; lat<=75; lat+=15){ const y=((90-lat)/180*600).toFixed(1); d += "M0 "+y+"H1200 "; }
+  gridG.innerHTML = '<path d="'+d+'" stroke="rgba(255,255,255,.07)" stroke-width="1" fill="none"/>';
+}
+drawFallbackGrid();
+if(window.d3 && window.topojson){
+  /* Original vector map: 110m world land as SVG paths, projected by D3
+     at viewBox size 1200x600, so the lines stay sharp at any zoom. */
+  const proj = window.d3.geoEquirectangular()
+    .scale(1200/(2*Math.PI)).translate([600,300]).center([0,0]);
+  const path = window.d3.geoPath(proj);
+  function drawLand(geo){
+    const landPath = path(geo);
+    const gridPath = path(window.d3.geoGraticule10());
+    landG.innerHTML = '<path d="'+(landPath || "")+'" fill="#31453a" stroke="#7d9b86" stroke-width="0.7"/>';
+    gridG.innerHTML = '<path d="'+(gridPath || "")+'" stroke="rgba(255,255,255,.08)" stroke-width="0.6" fill="none"/>';
+  }
+  fetch("https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json")
+    .then(r => r.json())
+    .then(topo => drawLand(window.topojson.feature(topo, topo.objects.land)))
+    .catch(()=>{ /* keep graticule fallback; pins still align on the equirectangular grid */ });
+}
+let pinAudioCtx = null;
+function playPinSound(){
+  try{
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if(!AC) return;
+    pinAudioCtx = pinAudioCtx || new AC();
+    if(pinAudioCtx.state === "suspended") pinAudioCtx.resume();
+    const t0 = pinAudioCtx.currentTime;
+    const osc = pinAudioCtx.createOscillator();
+    const gain = pinAudioCtx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(880, t0);
+    osc.frequency.exponentialRampToValueAtTime(1320, t0 + 0.05);
+    gain.gain.setValueAtTime(0.0001, t0);
+    gain.gain.exponentialRampToValueAtTime(0.12, t0 + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.09);
+    osc.connect(gain).connect(pinAudioCtx.destination);
+    osc.start(t0);
+    osc.stop(t0 + 0.1);
+  }catch(e){}
+}
+const NS = "http://www.w3.org/2000/svg";
+function svgEl2(tag, attrs){
+  const el = document.createElementNS(NS, tag);
+  for(const k in attrs) el.setAttribute(k, attrs[k]);
+  return el;
+}
+function chipText(c){ return dispName(c); }
+function renderPins(){
+  pinsG.innerHTML = "";
+  pinLayoutKey = "";
+  const seen = new Set();
+  cities.forEach((c,i) => {
+    if(c.lat==null || c.lon==null || isNaN(c.lat) || isNaN(c.lon)) return;
+    const key = String(c.name).toLowerCase();
+    if(seen.has(key)) return; // one pin per city, always
+    seen.add(key);
+    const g = svgEl2("g", {"class":"pin" + (selected === c ? " sel" : ""), tabindex:"0", role:"button", "aria-label": chipText(c)});
+    g.dataset.idx = i;
+    g.dataset.name = c.name;
+    const title = svgEl2("title", {}); title.textContent = chipText(c); g.appendChild(title);
+    // Label chip: black, half transparent. Text sits at its exact centre
+    // (text-anchor:middle, x=0). The pin tip is placed on the city
+    // point by the layout transform.
+    const hit = svgEl2("rect", {"class":"hit", x:"-40", y:"-26", width:"80", height:"18", rx:"9"});
+    g.appendChild(hit);
+    const use = svgEl2("use", {"class":"pinShape", href:"#pinShape"});
+    g.appendChild(use);
+    const txt = svgEl2("text", {"class":"lbl", x:"0", y:"-17", "text-anchor":"middle"});
+    txt.textContent = chipText(c);
+    g.appendChild(txt);
+    g.addEventListener("click", ev => { ev.stopPropagation(); playPinSound(); openCity(c); });
+    g.addEventListener("keydown", ev => { if(ev.key === "Enter" || ev.key === " "){ ev.preventDefault(); playPinSound(); openCity(c); } });
+    pinsG.appendChild(g);
+  });
+  layoutPins();
+}
+
+/* Declutter pins AND their name labels under the same rule, in screen
+   space. A pin and its label chip move together as one unit, so pins
+   never stack on one spot. The allowed overlap share is 50% at the
+   reset view, 33% one step above it, 25% at two steps above it, and
+   0% at three steps and beyond. The exact city position is preferred;
+   a leader line keeps the true city position for moved pins. */
+let pinLayoutKey = "", pinLayoutOffsets = null;
+function layoutPins(){
+  const list = [];
+  pinsG.querySelectorAll(".pin").forEach(el => {
+    const c = cities[+el.dataset.idx];
+    if(c && c.lat!=null && c.lon!=null && !isNaN(c.lat) && !isNaN(c.lon)) list.push({el, c, lw:0});
+  });
+  if(!list.length){ leadersG.innerHTML = ""; return; }
+  const X = lon => (lon+180)/360*1200;
+  const Y = lat => (90-lat)/180*600;
+  /* Screen size of one SVG user unit: the SVG's rendered width already
+     includes the CSS zoom scale, so this is the true user-unit to
+     screen-pixel rate. Counter-scaling by its inverse gives one group
+     unit = one screen pixel. The pin and its label then keep the same
+     on-screen size on every screen and at every zoom level, instead of
+     growing with the map. */
+  const baseW = worldEl.clientWidth || wrap.clientWidth || 1200;
+  const ppu = (baseW/1200) * (scale || 1);
+  const k = ppu > 0 ? 1/ppu : 1;
+  const PIN_H = 24;                       // pin height, screen pixels
+  const sc = PIN_H/30;                    // pin path is 24x30 units
+  const LH = 17;                          // label chip height, screen px
+  list.forEach(p => {
+    const txt = p.el.querySelector(".lbl");
+    let tw = 20;
+    try{ tw = txt.getComputedTextLength ? txt.getComputedTextLength() : 20; }catch(e){}
+    if(!(tw > 0)) tw = 20;
+    const lw = Math.max(24, Math.ceil(tw + 14));
+    p.lw = lw;
+    const hit = p.el.querySelector(".hit");
+    // Chip is black, half transparent, with the city name centred.
+    hit.setAttribute("x", String(-lw/2));
+    hit.setAttribute("width", String(lw));
+    hit.setAttribute("y", "3");
+    hit.setAttribute("height", String(LH));
+    hit.setAttribute("rx", String(LH/2));
+    txt.setAttribute("x", "0");
+    txt.setAttribute("y", String(3 + LH/2));
+    txt.setAttribute("text-anchor", "middle");
+    const use = p.el.querySelector(".pinShape");
+    if(use) use.setAttribute("transform", "translate(" + (-12*sc) + "," + (-PIN_H) + ") scale(" + sc + ")");
+  });
+  /* Overlap allowance by zoom step above the reset view. */
+  const ALLOW = [0.5, 0.33, 0.25, 0];
+  const rel = Math.max(1, (scale || 1) / (resetScale || 1));
+  const step = Math.max(0, Math.floor(Math.log(rel) / Math.log(1.3)));
+  const allow = ALLOW[Math.min(ALLOW.length - 1, step)];
+  const PW = 24 * sc;
+  const key = baseW + "|" + (scale || 1).toFixed(3) + "|" + allow + "|" +
+    list.map(p => p.lw + (p.el.classList.contains("sel") ? "s" : "")).join(",");
+  if(key === pinLayoutKey && pinLayoutOffsets && pinLayoutOffsets.length === list.length){
+    // Same zoom and same pins: reuse the placement, so panning stays cheap.
+  } else {
+    pinLayoutOffsets = placePins(list, X, Y, ppu, allow, PIN_H, LH, PW);
+    pinLayoutKey = key;
+  }
+  /* Each pin tip is the local origin of its group. A pin that cannot
+     keep its true point moves aside and a leader line links it back. */
+  leadersG.innerHTML = "";
+  const lines = [];
+  list.forEach((p, i) => {
+    const ax = X(p.c.lon), ay = Y(p.c.lat);
+    const off = pinLayoutOffsets[i] || [0, 0];
+    const dx = off[0] / ppu, dy = off[1] / ppu;
+    p.el.setAttribute("transform", "translate(" + (ax + dx) + "," + (ay + dy) + ") scale(" + k + ")");
+    if(Math.hypot(off[0], off[1]) > 1.5){
+      lines.push("M" + ax.toFixed(2) + " " + ay.toFixed(2) + "L" + (ax + dx).toFixed(2) + " " + (ay + dy).toFixed(2));
+    }
+  });
+  if(lines.length){
+    leadersG.appendChild(svgEl2("path", {
+      d: lines.join(" "), fill: "none", stroke: "rgba(255,255,255,.55)",
+      "stroke-width": String(k * 1.2), "stroke-linecap": "round"
+    }));
+  }
+}
+
+/* Greedy screen-space placement: keep the true point, and only step
+   aside when the pin plus its label would overlap an already placed
+   unit by more than the allowance. Offsets are in screen pixels. */
+function placePins(list, X, Y, ppu, allow, PIN_H, LH, PW){
+  const H = PIN_H + 3 + LH;
+  const placed = [];
+  const out = [];
+  list.forEach(p => {
+    const w = Math.max(p.lw, PW) + 2;
+    const ax = X(p.c.lon) * ppu, ay = Y(p.c.lat) * ppu;
+    const area = w * H;
+    const stepX = Math.max(16, Math.round(w * 0.55));
+    const stepY = Math.max(16, Math.round(H * 0.5));
+    const cand = [[0, 0]];
+    /* Two lattices, one shifted by half a step, so a tight cluster can
+       always find a free spot. */
+    for(let i = -20; i <= 20; i++){
+      for(let j = -14; j <= 14; j++){
+        if(!i && !j) continue;
+        cand.push([i * stepX, j * stepY]);
+        cand.push([(i + 0.5) * stepX, (j + 0.5) * stepY]);
+      }
+    }
+    cand.sort((a, b) => (a[0]*a[0] + a[1]*a[1] * 2) - (b[0]*b[0] + b[1]*b[1] * 2));
+    let best = [0, 0], bestScore = Infinity;
+    for(let ci = 0; ci < cand.length; ci++){
+      const dx = cand[ci][0], dy = cand[ci][1];
+      const box = {x0: ax + dx - w/2, x1: ax + dx + w/2, y0: ay + dy - PIN_H, y1: ay + dy + 3 + LH, area};
+      let worst = 0;
+      for(let pi = 0; pi < placed.length; pi++){
+        const q = placed[pi];
+        const iw = Math.min(box.x1, q.x1) - Math.max(box.x0, q.x0);
+        if(iw <= 0) continue;
+        const ih = Math.min(box.y1, q.y1) - Math.max(box.y0, q.y0);
+        if(ih <= 0) continue;
+        const ratio = (iw * ih) / Math.min(box.area, q.area);
+        if(ratio > worst) worst = ratio;
+        if(worst > bestScore) break;
+      }
+      if(worst < bestScore){ bestScore = worst; best = cand[ci]; }
+      if(worst <= allow) break;
+    }
+    placed.push({x0: ax + best[0] - w/2, x1: ax + best[0] + w/2, y0: ay + best[1] - PIN_H, y1: ay + best[1] + 3 + LH, area});
+    out.push(best);
+  });
+  return out;
+}
+
+/* pan & zoom (one finger: pan, two fingers: pinch zoom, pins/text keep constant screen size) */
+let scale=1, tx=0, ty=0, dragging=false, moved=false, userInteracted=false;
+let minScale=1, maxScale=6, resetScale=1;
+const wrap = document.getElementById("mapWrap");
+const pointers = new Map();
+let lastX=0, lastY=0, lastPinchDist=0, lastPinchX=0, lastPinchY=0;
+function applyTransform(){
+  worldEl.style.transform = "translate("+tx+"px,"+ty+"px) scale("+scale+")";
+  worldEl.style.setProperty("--ps", String(1/scale));
+  layoutPins();
+}
+function zoomAt(fx, fy, factor){
+  const old = scale;
+  scale = Math.min(maxScale, Math.max(minScale, scale*factor));
+  if(scale === old) return;
+  const r = scale/old;
+  tx = fx - (fx-tx)*r;
+  ty = fy - (fy-ty)*r;
+  applyTransform();
+}
+function relCenter(cx, cy){
+  const r = wrap.getBoundingClientRect();
+  return [cx-(r.left+r.width/2), cy-(r.top+r.height/2)];
+}
+function resetView(){
+  scale=1; tx=0; ty=0; minScale=1; resetScale=1;
+  const W = worldEl.clientWidth || wrap.clientWidth;
+  const H = worldEl.clientHeight || wrap.clientHeight;
+  const r = wrap.getBoundingClientRect();
+  const pts = cities.filter(c => c.lat!=null && c.lon!=null && !isNaN(c.lat) && !isNaN(c.lon));
+  if(r.width < r.height && pts.length && W && H){
+    let minLon=Infinity, maxLon=-Infinity, minLat=Infinity, maxLat=-Infinity;
+    pts.forEach(c => {
+      minLon=Math.min(minLon,c.lon); maxLon=Math.max(maxLon,c.lon);
+      minLat=Math.min(minLat,c.lat); maxLat=Math.max(maxLat,c.lat);
+    });
+    const spanLon = Math.max(1, maxLon-minLon), spanLat = Math.max(1, maxLat-minLat);
+    const cover = r.height/H;
+    const fitLon = (r.width*0.94)/((spanLon/360)*W);
+    const fitLat = (r.height*0.9)/((spanLat/180)*H);
+    resetScale = Math.min(cover, fitLon, fitLat);
+    if(!(resetScale>1)) resetScale = Math.max(1, cover);
+    scale = resetScale;
+    const midLon = (minLon+maxLon)/2, midLat = (minLat+maxLat)/2;
+    tx = -scale*W*(((midLon+180)/360)-0.5);
+    ty = -scale*H*(((90-midLat)/180)-0.5);
+  }
+  maxScale = Math.max(6, resetScale*2.5);
+  applyTransform();
+}
+wrap.addEventListener("pointerdown", e => {
+  if(e.target.closest(".pin") || e.target.closest("#toolbar")) return;
+  pointers.set(e.pointerId, {x:e.clientX, y:e.clientY});
+  try{ wrap.setPointerCapture(e.pointerId); }catch(err){}
+  userInteracted = true;
+  if(pointers.size === 2){
+    const p = Array.from(pointers.values());
+    lastPinchDist = Math.hypot(p[0].x-p[1].x, p[0].y-p[1].y);
+    lastPinchX = (p[0].x+p[1].x)/2; lastPinchY = (p[0].y+p[1].y)/2;
+    dragging = false; moved = true;
+  } else if(pointers.size === 1){
+    dragging = true; moved = false; lastX = e.clientX; lastY = e.clientY;
+  }
+  if(pointers.size >= 1) wrap.classList.add("dragging");
+  e.preventDefault();
+});
+wrap.addEventListener("pointermove", e => {
+  if(!pointers.has(e.pointerId)) return;
+  pointers.set(e.pointerId, {x:e.clientX, y:e.clientY});
+  if(pointers.size === 2){
+    const p = Array.from(pointers.values());
+    const dist = Math.hypot(p[0].x-p[1].x, p[0].y-p[1].y);
+    const midX = (p[0].x+p[1].x)/2, midY = (p[0].y+p[1].y)/2;
+    if(lastPinchDist > 0 && dist > 0){
+      const f = relCenter(midX, midY);
+      zoomAt(f[0], f[1], dist/lastPinchDist);
+      tx += midX-lastPinchX; ty += midY-lastPinchY;
+      applyTransform();
+    }
+    lastPinchDist = dist; lastPinchX = midX; lastPinchY = midY;
+    moved = true;
+  } else if(pointers.size === 1 && dragging){
+    const dx = e.clientX-lastX, dy = e.clientY-lastY;
+    if(Math.abs(dx)+Math.abs(dy) > 2) moved = true;
+    tx += dx; ty += dy; lastX = e.clientX; lastY = e.clientY;
+    applyTransform();
+  }
+  e.preventDefault();
+});
+function endPointer(e){
+  if(pointers.has(e.pointerId)) pointers.delete(e.pointerId);
+  if(pointers.size === 1){
+    const p = Array.from(pointers.values())[0];
+    lastX = p.x; lastY = p.y; dragging = true; lastPinchDist = 0;
+  } else if(pointers.size === 0){
+    dragging = false; lastPinchDist = 0;
+    wrap.classList.remove("dragging");
+  } else {
+    lastPinchDist = 0;
+  }
+}
+wrap.addEventListener("pointerup", endPointer);
+wrap.addEventListener("pointercancel", endPointer);
+wrap.addEventListener("wheel", e => {
+  e.preventDefault();
+  userInteracted = true;
+  const f = relCenter(e.clientX, e.clientY);
+  zoomAt(f[0], f[1], Math.exp(-e.deltaY*0.0015));
+},{passive:false});
+/* Double-click (or double-tap on touch) zooms in centred on the cursor.
+   A double-click on a pin is left to the pin click, so it still opens
+   the city panel instead of zooming. */
+wrap.addEventListener("dblclick", e => {
+  if(e.target.closest(".pin")) return;
+  e.preventDefault();
+  userInteracted = true;
+  const f = relCenter(e.clientX, e.clientY);
+  zoomAt(f[0], f[1], 1.5);
+});
+document.addEventListener("gesturestart", e => e.preventDefault(), {passive:false});
+document.addEventListener("gesturechange", e => e.preventDefault(), {passive:false});
+document.getElementById("zoomIn").addEventListener("click", ()=>{ userInteracted=true; zoomAt(0,0,1.3); });
+document.getElementById("zoomOut").addEventListener("click", ()=>{ userInteracted=true; zoomAt(0,0,1/1.3); });
+document.getElementById("zoomReset").addEventListener("click", ()=>{ userInteracted=false; resetView(); });
+window.addEventListener("resize", ()=>{ if(!userInteracted) resetView(); else applyTransform(); });
+resetView();
+/* ================= city panel ================= */
+let selected = null;
+const panel = document.getElementById("panel");
+function row(k,v){ return '<div class="row"><span class="k">'+k+'</span><span class="v">'+v+'</span></div>'; }
+function srow(k,v){
+  const pct = Math.max(0, Math.min(100, v*10));
+  return '<div class="srow"><div class="top"><span class="k">'+k+'</span><span class="v">'+fmt2(v)+'</span></div>'+
+         '<div class="bar"><i style="width:'+pct+'%"></i></div></div>';
+}
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch])); }
+function openCity(c){
+  selected = c;
+  const s = scoreCity(c);
+  document.getElementById("pName").textContent = dispName(c);
+  document.getElementById("pCountry").textContent = flagPrefix(c.country) + dispCountry(c);
+  document.getElementById("pTotal").textContent = fmt2(Math.min(10, s.total));
+  document.getElementById("pBasic").innerHTML =
+    row(t("country"), esc(flagPrefix(c.country) + dispCountry(c))) +
+    (c.metro ? row(t("metroStations"), Number(c.metro).toLocaleString(LOCALE[lang]||undefined) + t("station")) : "") +
+    row(t("pop"), fmtPop(c)) +
+    (c.foreigners ? row(t("foreignTotal"), fmtMan(c.foreigners)) : "") +
+    /* Only the country row shows flag + name. Nationalities show the flag alone. */
+    (c.foreignTop ? row(t("foreignTop"), esc(flagOf(c.foreignTop)) + (c.foreignTopN ? " (" + fmtMan(c.foreignTopN) + ")" : "")) : "") +
+    (Array.isArray(c.foreignTop5) && c.foreignTop5.length ? row(t("foreignTop5"), esc(c.foreignTop5.map(n => flagOf(n)).filter(Boolean).join(" "))) : "") +
+    (c.internet!=null && !isNaN(c.internet) ? row(t("internet"), fmt1(c.internet) + t("hour")) : "") +
+    (c.infant!=null && !isNaN(c.infant) ? row(t("infant"), fmt1(c.infant)) : "") +
+    (c.fertility!=null && !isNaN(c.fertility) ? row(t("fertility"), (+c.fertility).toFixed(2)) : "") +
+    row(t("hdi"), (+c.hdi).toFixed(3)) +
+    row(t("pisa"), Number(c.pisa).toLocaleString(LOCALE[lang]||undefined)) +
+    row(t("epi"), Number(c.epi).toLocaleString(LOCALE[lang]||undefined)) +
+    row(t("fitw"), Number(c.fitw).toLocaleString(LOCALE[lang]||undefined)) +
+    row(t("goc"), (+c.goc).toFixed(2)) +
+    row(t("vat"), (+c.vat) + t("pct")) +
+    '<div class="divider"></div>' +
+    row(t("temp"), c.temp + t("deg")) +
+    row(t("hum"), c.hum + t("pct")) +
+    row(t("sun"), Number(c.sun).toLocaleString() + t("hour")) +
+    row(t("precipOver360"), c.precipOver360 + t("month")) +
+    row(t("humOver72"), c.humOver72 + t("month")) +
+    row(t("precipUnder24"), c.precipUnder24 + t("month")) +
+    row(t("humUnder24"), c.humUnder24 + t("month")) +
+    row(t("tempOver36"), c.tempOver36 + t("month")) +
+    row(t("tempUnder0"), c.tempUnder0 + t("month")) +
+    '<div class="divider"></div>' +
+    (c.burgerKing!=null && !isNaN(c.burgerKing) ? row(t("burgerKing"), c.burgerKing) : "") +
+    (c.papaJohns!=null && !isNaN(c.papaJohns) ? row(t("papaJohns"), c.papaJohns) : "");
+  document.getElementById("pScores").innerHTML =
+    srow(t("sTemp"), s.sTemp) + srow(t("sHum"), s.sHum) + srow(t("sSun"), s.sSun) +
+    srow(t("sPrecip"), s.sPrecip) + srow(t("sHumM"), s.sHumM) + srow(t("sTempM"), s.sTempM) +
+    srow(t("sHdi"), s.sHdi) + srow(t("sPisa"), s.sPisa) + srow(t("sEpi"), s.sEpi) + srow(t("sFitw"), s.sFitw) + srow(t("sGoc"), s.sGoc) + srow(t("sVat"), s.sVat) +
+    srow(t("sInfant"), s.sInfant) + srow(t("sFert"), s.sFert) +
+    srow(t("sBurger"), s.sBurger) + srow(t("sPapa"), s.sPapa);
+  document.getElementById("monthsNote").textContent = t("monthsNote");
+  panel.classList.add("open");
+  renderPins();
+}
+function closeCity(){
+  selected = null;
+  panel.classList.remove("open");
+  renderPins();
+}
+document.getElementById("panelClose").addEventListener("click", closeCity);
+
+
+/* ================= system bar ================= */
+const langPop = document.getElementById("langPop");
+const langBtn = document.getElementById("langBtn");
+langBtn.title = "Language / Font size";
+function syncLangUI(){
+  document.querySelectorAll("#langSeg button").forEach(b => b.classList.toggle("on", b.dataset.lang===lang));
+  document.querySelectorAll("[data-i18n]").forEach(el => { const v=t(el.dataset.i18n); if(v) el.textContent=v; });
+  document.documentElement.lang = lang;
+  document.getElementById("mdHint").textContent = t("mdHint");
+  searchInput.placeholder = t("searchPlaceholder");
+  searchInput.setAttribute("aria-label", t("searchPlaceholder"));
+  document.getElementById("searchClose").setAttribute("aria-label", t("close"));
+  if(searchPop.classList.contains("open")) renderSearch();
+  if(selected) openCity(selected);
+  renderPins();
+}
+langBtn.addEventListener("click", e => {
+  e.stopPropagation();
+  const open = langPop.classList.toggle("open");
+  langBtn.setAttribute("aria-expanded", open ? "true" : "false");
+});
+document.addEventListener("click", e => {
+  if(!e.target.closest("#langPop")) { langPop.classList.remove("open"); langBtn.setAttribute("aria-expanded","false"); }
+});
+document.getElementById("langSeg").addEventListener("click", e => {
+  const b = e.target.closest("button[data-lang]"); if(!b) return;
+  lang = b.dataset.lang;
+  localStorage.setItem("city120-lang", lang);
+  syncLangUI();
+});
+let fontSize = localStorage.getItem("city120-font") || "medium";
+function syncFontUI(){
+  document.documentElement.dataset.font = fontSize;
+  document.querySelectorAll("#fontSeg button").forEach(b => b.classList.toggle("on", b.dataset.font===fontSize));
+}
+document.getElementById("fontSeg").addEventListener("click", e => {
+  const b = e.target.closest("button[data-font]"); if(!b) return;
+  fontSize = b.dataset.font;
+  localStorage.setItem("city120-font", fontSize);
+  syncFontUI();
+});
+
+/* about dialog */
+const aboutOverlay = document.getElementById("aboutOverlay");
+document.getElementById("brandBtn").addEventListener("click", ()=> aboutOverlay.classList.add("open"));
+document.getElementById("aboutClose").addEventListener("click", ()=> aboutOverlay.classList.remove("open"));
+aboutOverlay.addEventListener("click", e => { if(e.target===aboutOverlay) aboutOverlay.classList.remove("open"); });
+
+/* ================= markdown edit / upload / download ================= */
+const editOverlay = document.getElementById("editOverlay");
+const mdInput = document.getElementById("mdInput");
+const mdError = document.getElementById("mdError");
+function openEditor(){
+  aboutOverlay.classList.remove("open");
+  mdInput.value = toMarkdown(cities);
+  mdError.textContent = "";
+  editOverlay.classList.add("open");
+  mdInput.focus();
+}
+function applyMarkdown(text){
+  const parsed = parseMarkdown(text);
+  if(!parsed.length){ mdError.textContent = t("parseFail"); return false; }
+  const seen = new Set();
+  cities = parsed.filter(c => {
+    const k = String(c.name).toLowerCase();
+    if(seen.has(k)) return false;
+    seen.add(k); return true;
+  });
+  saveCities();
+  closeCity();
+  renderPins();
+  mdError.textContent = "";
+  return true;
+}
+document.getElementById("aboutEditBtn").addEventListener("click", openEditor);
+document.getElementById("mdDownload2").addEventListener("click", ()=>{
+  /* download what is in the editor, so edits can be saved before applying */
+  const parsed = parseMarkdown(mdInput.value);
+  const list = parsed.length ? parsed : cities;
+  const blob = new Blob([toMarkdown(list)], {type:"text/markdown;charset=utf-8"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = "city120.md";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 2000);
+});
+document.getElementById("mdApply").addEventListener("click", ()=>{
+  if(applyMarkdown(mdInput.value)) editOverlay.classList.remove("open");
+});
+document.getElementById("mdClose").addEventListener("click", ()=> editOverlay.classList.remove("open"));
+editOverlay.addEventListener("click", e => { if(e.target===editOverlay) editOverlay.classList.remove("open"); });
+
+const fileInput = document.getElementById("fileInput");
+fileInput.addEventListener("change", ()=>{
+  const f = fileInput.files && fileInput.files[0];
+  fileInput.value = "";
+  if(!f) return;
+  const reader = new FileReader();
+  reader.onload = ()=>{
+    openEditor();
+    mdInput.value = String(reader.result || "");
+    if(applyMarkdown(mdInput.value)) editOverlay.classList.remove("open");
+  };
+  reader.readAsText(f, "UTF-8");
+});
+document.addEventListener("keydown", e => {
+  if(e.key === "Escape"){
+    aboutOverlay.classList.remove("open");
+    editOverlay.classList.remove("open");
+    langPop.classList.remove("open");
+    closeSearch();
+    if(selected) closeCity();
+  }
+});
+
+/* ================= city search =================
+   One index over every name of every city and its country, in all 12
+   languages, so a query typed in any language finds the city. */
+const searchPop = document.getElementById("searchPop");
+const searchBtn = document.getElementById("searchBtn");
+const searchInput = document.getElementById("searchInput");
+const searchResults = document.getElementById("searchResults");
+function searchNames(c){
+  const out = [c.name, c.country];
+  const n = NAMES[c.name]; if(n) for(const l in n) out.push(n[l]);
+  const co = COUNTRIES[c.country]; if(co) for(const l in co) out.push(co[l]);
+  return out.filter(Boolean).map(s => String(s).toLowerCase());
+}
+function renderSearch(){
+  const q = searchInput.value.trim().toLowerCase();
+  const list = cities.filter(c => {
+    if(!c || !c.name) return false;
+    return !q || searchNames(c).some(n => n.indexOf(q) >= 0);
+  }).slice(0, 30);
+  if(!list.length){ searchResults.innerHTML = '<div class="empty">' + esc(t("searchNoResult")) + '</div>'; return; }
+  searchResults.innerHTML = list.map(c =>
+    '<button type="button" data-idx="' + cities.indexOf(c) + '"><span>' + esc(dispName(c)) +
+    '</span><span class="sc">' + esc(dispCountry(c)) + '</span></button>'
+  ).join("");
+}
+function openSearch(){
+  searchPop.classList.add("open");
+  searchBtn.setAttribute("aria-expanded", "true");
+  searchInput.value = "";
+  renderSearch();
+  searchInput.focus();
+}
+function closeSearch(){
+  searchPop.classList.remove("open");
+  searchBtn.setAttribute("aria-expanded", "false");
+}
+searchBtn.addEventListener("click", e => {
+  e.stopPropagation();
+  searchPop.classList.contains("open") ? closeSearch() : openSearch();
+});
+document.getElementById("searchClose").addEventListener("click", e => { e.stopPropagation(); closeSearch(); });
+document.addEventListener("click", e => {
+  if(!e.target.closest("#searchPop") && !e.target.closest("#searchBtn")) closeSearch();
+});
+searchInput.addEventListener("input", renderSearch);
+searchPop.addEventListener("click", e => {
+  const b = e.target.closest("button[data-idx]"); if(!b) return;
+  const c = cities[+b.dataset.idx];
+  if(c){ closeSearch(); openCity(c); }
+});
+
+/* ================= init ================= */
+syncFontUI();
+syncLangUI();
+renderPins();
+</script>
+</body>
+</html>
+
