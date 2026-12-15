@@ -175,6 +175,7 @@
   .bar{height:.42rem;border-radius:999px;background:rgba(255,255,255,.14);margin-top:.28rem;overflow:hidden}
   .bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#e0574f,#f2a65a 55%,#7fc97f)}
   #monthsNote{font-size:.76rem;color:rgba(255,255,255,.62);line-height:1.55;margin-top:.7rem}
+  #metroArea{font-size:.76rem;color:rgba(255,255,255,.62);line-height:1.55;margin-top:.35rem}
   #panelEditBtn{
     margin-top:1.1rem;width:100%;padding:.62rem;border-radius:12px;font-weight:650;font-size:.9rem;
     background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);
@@ -295,6 +296,7 @@
   <div id="totalScore"><span class="num" id="pTotal"></span><span class="cap" data-i18n="totalScore">종합 점수 / 10</span></div>
   <h3 data-i18n="basicInfo">기본 정보</h3>
   <div id="pBasic"></div>
+  <p id="metroArea"></p>
   <h3 data-i18n="scores">평가 점수</h3>
   <div id="pScores"></div>
   <p id="monthsNote"></p>
@@ -343,7 +345,7 @@ const STR = {
     aboutText:"City 120은 120만명 이상의 세계 주요 도시들의 환경을 쉽게 알도록 도와 주는 서비스입니다.",
     close:"닫기", editMd:"마크다운 편집", download:"마크다운 다운로드", upload:"마크다운 업로드",
     resetView:"화면 초기화", hint:"핀을 클릭하면 도시 정보가 열립니다 · 드래그로 이동, 휠이나 핀치·더블 클릭으로 확대",
-    totalScore:"종합 점수 / 10", basicInfo:"기본 정보", scores:"평가 점수",
+    totalScore:"종합 점수 / 10", basicInfo:"기본 정보", metroArea:"광역권 범위", scores:"평가 점수",
     editThisCity:"이 도시 마크다운 편집", editMdTitle:"도시 정보 마크다운",
     apply:"적용",
     country:"국가명", temp:"연평균 온도", hum:"연평균 습도", sun:"연 일조량",
@@ -353,9 +355,10 @@ const STR = {
     tempOver36:"영상 36도 초과 개월 수", tempUnder0:"영하 0도 미만 개월 수",
     sTemp:"온도 점수", sHum:"습도 점수", sSun:"일조량 점수",
     sPrecip:"강수 극단 개월 점수", sHumM:"습도 극단 개월 점수", sTempM:"온도 극단 개월 점수",
-    sHdi:"국가 HDI 점수", sPisa:"PISA 점수", sEpi:"EF EPI 점수", sFitw:"Freedom in the World 점수", sGoc:"Global Organized Crime Index 점수", sVat:"VAT 점수", sInfant:"영아 사망률 점수", sFert:"합계 출산율 점수",
-    burgerKing:"버거킹 점포 수", papaJohns:"파파존스 점포 수", sBurger:"버거킹 점포 수 점수", sPapa:"파파존스 점포 수 점수",
-    monthsNote:"각 항목은 10점에서 시작합니다. 온도는 23도, 습도는 55%가 기준이며, 0.5도나 1% 멀어질 때마다 0.2점을 뺍니다. 일조량은 2100시간이 기준이고, 100시간 차이가 날 때마다 0.4점을 뺍니다. 한계값을 넘는 달은 한 달마다 1점을 뺍니다. 국가 HDI는 0.90이 기준이며, 0.05 낮을 때마다 1점을 빼고, 0.90보다 높으면 1점을 더합니다. PISA는 480점, EF EPI는 580점, Freedom in the World는 70점이 기준이며, PISA 10점 또는 EF EPI 20점 또는 Freedom in the World 5점마다 0.2점을 더하거나 뺍니다. Global Organized Crime Index는 3.75점이 기준이며, 0.5점 높을 때마다 0.2점을 빼고, 0.5점 낮을 때마다 0.2점을 더합니다. VAT는 10%가 기준이며, 1% 높을 때마다 0.4점을 빼고, 1% 낮을 때마다 0.4점을 더합니다. 모든 점수는 0점 아래로는 내려가지 않습니다. 영아 사망률은 4.5가 기준이며, 0.5 높을 때마다 0.2점을 빼고, 0.5 낮을 때마다 0.2점을 더합니다. 합계 출산율은 2.00이 기준이며, 0.8 높을 때마다 0.2점을 더하고, 0.8 낮을 때마다 0.2점을 뺍니다. 버거킹 점포 수는 50개가 기준이며, 50개 늘 때마다 0.1점을 더하고, 40개 줄 때마다 0.1점을 뺍니다. 파파존스 점포 수는 25개가 기준이며, 25개 늘 때마다 0.1점을 더하고, 25개 줄 때마다 0.1점을 뺍니다. 종합 점수는 열여섯 항목 점수의 평균입니다.",
+    sHdi:"국가 HDI 점수", sPisa:"PISA 점수", sEpi:"EF EPI 점수", sFitw:"Freedom in the World 점수", sGoc:"Global Organized Crime Index 점수", sVat:"VAT 점수", sInfant:"영아 사망률 점수", sFert:"합계 출산율 점수", gun:"10만명 당 총기 살인 비율", poverty:"극빈층 비율 (World Data Lab)", sGun:"총기 살인 비율 점수", sPov:"극빈층 비율 점수",
+    burgerKing:"버거킹 점포 수", papaJohns:"파파존스 점포 수", sBurger:"버거킹 점포 수 가산점", sPapa:"파파존스 점포 수 가산점", sMetro:"도시철도 역 수 가산점",
+    netGoogle:"인터넷 자유 - 구글", netReddit:"인터넷 자유 - 레딧", netX:"인터넷 자유 - X (트위터)", netTelegram:"인터넷 자유 - 텔레그램", netClaude:"인터넷 자유 - 클로드", netOk:"접속 가능", netBlocked:"접속 불가능",
+    monthsNote:"각 항목은 10점에서 시작합니다. 온도는 23도, 습도는 55%가 기준이며, 0.5도나 1% 멀어질 때마다 0.2점을 뺍니다. 일조량은 2100시간이 기준이고, 100시간 차이가 날 때마다 0.4점을 뺍니다. 강수와 온도의 한계값을 넘는 달은 한 달마다 1.2점을, 습도의 한계값을 넘는 달은 한 달마다 2점을 뺍니다. 국가 HDI는 0.90이 기준이며, 0.05 낮을 때마다 1점을 빼고, 0.90보다 높으면 1점을 더합니다. PISA는 480점, EF EPI는 580점, Freedom in the World는 70점이 기준이며, PISA 10점 또는 EF EPI 12점마다 0.2점을 더하거나 빼고, Freedom in the World 5점마다 0.4점을 더하거나 뺍니다. Global Organized Crime Index는 3.75점이 기준이며, 0.5점 높을 때마다 0.4점을 빼고, 0.5점 낮을 때마다 0.4점을 더합니다. VAT는 10%가 기준이며, 1% 높을 때마다 0.4점을 빼고, 1% 낮을 때마다 0.4점을 더합니다. 모든 점수는 0점 아래로는 내려가지 않습니다. 영아 사망률은 4.5가 기준이며, 0.5 높을 때마다 0.2점을 빼고, 0.5 낮을 때마다 0.2점을 더합니다. 합계 출산율은 2.00이 기준이며, 0.4 높을 때마다 0.4점을 더하고, 0.4 낮을 때마다 0.4점을 뺍니다. 총기 살인 비율은 0.0이 기준이며, 0.4 높을 때마다 0.2점을 뺍니다. 극빈층 비율은 0%가 기준이며, 0.5% 높을 때마다 0.2점을 뺍니다. 버거킹과 파파존스는 가산점 항목입니다. 점포가 0개이면 가산점이 없고, 1개에서 12개까지는 0.04점, 13개에서 24개까지는 0.08점, 25개 이상은 0.12점을 더합니다. 가산점은 0.12점을 넘지 않습니다. 인터넷 자유는 구글, 레딧, X (트위터), 텔레그램, 클로드 다섯 항목입니다. 접속할 수 있으면 점수가 변하지 않고, 접속할 수 없으면 각각 0.04점을 뺍니다. 도시철도 역 수는 가산점 항목입니다. 역이 0개이면 가산점이 없고, 1개에서 48개까지는 0.04점, 49개에서 60개까지는 0.08점, 61개 이상은 0.12점을 더합니다. 종합 점수는 열여섯 항목 점수의 평균에 버거킹, 파파존스, 도시철도 역 수 가산점을 더하고, 접속할 수 없는 인터넷 자유 항목마다 0.04점을 뺀 값입니다.",
     mdHint:"형식: '#' 뒤에 도시명, 아래에 '항목: 값' 줄을 적습니다. 온도·습도·일조·인구·개월 수는 단위를 함께 적어도 됩니다 (예: 18.3도, 46%, 2940시간, 125만명). PISA 점수, EF EPI (영어 능력) 점수, Freedom in the World 점수, Global Organized Crime Index 점수, VAT도 같은 형식으로 적습니다.\n위도·경도·시간대(예: Asia/Seoul)는 선택 항목입니다. 없으면 알려진 도시만 지도에 표시됩니다.",
     parseFail:"도시 정보를 찾지 못했습니다. 형식을 확인해 주세요.",
     man:"만명", hour:"시간", month:"개월", deg:"도", pct:"%",
@@ -366,7 +369,7 @@ const STR = {
     aboutText:"City 120 is a service that helps you easily understand the environment of major world cities with populations over 1.2 million.",
     close:"Close", editMd:"Edit markdown", download:"Download markdown", upload:"Upload markdown",
     resetView:"Reset view", hint:"Click a pin to open city info · Drag to pan, scroll, pinch or double-click to zoom",
-    totalScore:"Total score / 10", basicInfo:"Basic information", scores:"Scores",
+    totalScore:"Total score / 10", basicInfo:"Basic information", metroArea:"Metro area", scores:"Scores",
     editThisCity:"Edit this city in markdown", editMdTitle:"City information markdown",
     apply:"Apply",
     country:"Country", temp:"Annual average temperature", hum:"Annual average humidity", sun:"Annual sunshine",
@@ -376,9 +379,10 @@ const STR = {
     tempOver36:"Months above 36°C", tempUnder0:"Months below 0°C",
     sTemp:"Temperature score", sHum:"Humidity score", sSun:"Sunshine score",
     sPrecip:"Precipitation extremes score", sHumM:"Humidity extremes score", sTempM:"Temperature extremes score",
-    sHdi:"National HDI score", sPisa:"PISA score", sEpi:"EF EPI score", sFitw:"Freedom in the World score", sGoc:"Global Organized Crime Index score", sVat:"VAT score", sInfant:"Infant mortality score", sFert:"Fertility score",
-    burgerKing:"Burger King restaurants", papaJohns:"Papa Johns restaurants", sBurger:"Burger King score", sPapa:"Papa Johns score",
-    monthsNote:"Each score starts at 10 points. The reference values are 23°C for temperature and 55% for humidity; every 0.5°C or 1% away deducts 0.2 points. Sunshine uses 2,100 hours as its reference; every 100-hour difference deducts 0.4 points. Each extreme month deducts 1 point. National HDI uses 0.90 as its reference: every 0.05 below deducts 1 point, and a value above 0.90 adds 1 point. PISA uses 480 points, EF EPI uses 580 points, and Freedom in the World uses 70 points; every 10 PISA points, 20 EF EPI points, or 5 Freedom in the World points adds or deducts 0.2 points. Global Organized Crime Index uses 3.75 points as its reference; every 0.5 points higher deducts 0.2 points, and every 0.5 points lower adds 0.2 points. VAT uses 10% as its reference; every 1% higher deducts 0.4 points, and every 1% lower adds 0.4 points. Every score never falls below 0. Infant mortality uses 4.5 as its reference; every 0.5 higher deducts 0.2 points, and every 0.5 lower adds 0.2 points. The total fertility rate uses 2.00 as its reference; every 0.8 higher adds 0.2 points, and every 0.8 lower deducts 0.2 points. Burger King uses 50 restaurants as its reference; every 50 more adds 0.1 points, and every 40 fewer deducts 0.1 points. Papa Johns uses 25 restaurants as its reference; every 25 more adds 0.1 points, and every 25 fewer deducts 0.1 points. The total score is the average of the sixteen scores.",
+    sHdi:"National HDI score", sPisa:"PISA score", sEpi:"EF EPI score", sFitw:"Freedom in the World score", sGoc:"Global Organized Crime Index score", sVat:"VAT score", sInfant:"Infant mortality score", sFert:"Fertility score", gun:"Firearm homicide rate per 100,000 people", poverty:"Extreme poverty rate (World Data Lab)", sGun:"Firearm homicide rate score", sPov:"Extreme poverty rate score",
+    burgerKing:"Burger King restaurants", papaJohns:"Papa Johns restaurants", sBurger:"Burger King bonus", sPapa:"Papa Johns bonus", sMetro:"Metro station bonus",
+    netGoogle:"Internet freedom - Google", netReddit:"Internet freedom - Reddit", netX:"Internet freedom - X (Twitter)", netTelegram:"Internet freedom - Telegram", netClaude:"Internet freedom - Claude", netOk:"Accessible", netBlocked:"Not accessible",
+    monthsNote:"Each score starts at 10 points. The reference values are 23°C for temperature and 55% for humidity; every 0.5°C or 1% away deducts 0.2 points. Sunshine uses 2,100 hours as its reference; every 100-hour difference deducts 0.4 points. Each precipitation or temperature extreme month deducts 1.2 points, and each humidity extreme month deducts 2 points. National HDI uses 0.90 as its reference: every 0.05 below deducts 1 point, and a value above 0.90 adds 1 point. PISA uses 480 points, EF EPI uses 580 points, and Freedom in the World uses 70 points; every 10 PISA points or 12 EF EPI points adds or deducts 0.2 points, and every 5 Freedom in the World points adds or deducts 0.4 points. Global Organized Crime Index uses 3.75 points as its reference; every 0.5 points higher deducts 0.4 points, and every 0.5 points lower adds 0.4 points. VAT uses 10% as its reference; every 1% higher deducts 0.4 points, and every 1% lower adds 0.4 points. Every score never falls below 0. Infant mortality uses 4.5 as its reference; every 0.5 higher deducts 0.2 points, and every 0.5 lower adds 0.2 points. The total fertility rate uses 2.00 as its reference; every 0.4 higher adds 0.4 points, and every 0.4 lower deducts 0.4 points. Firearm homicide uses 0.0 as its reference; every 0.4 higher deducts 0.2 points. Extreme poverty uses 0% as its reference; every 0.5% higher deducts 0.2 points. Burger King and Papa Johns are bonus items. A city with 0 restaurants gets no bonus; 1 to 12 restaurants adds 0.04 points, 13 to 24 adds 0.08 points, and 25 or more adds 0.12 points. The bonus never exceeds 0.12 points. Internet freedom has five items: Google, Reddit, X (Twitter), Telegram, and Claude. If a service is accessible, the score does not change. If it is not accessible, 0.04 points are deducted for each service. Metro stations are a bonus item. A city with 0 stations gets no bonus; 1 to 48 stations adds 0.04 points, 49 to 60 adds 0.08 points, and 61 or more adds 0.12 points. The total score is the average of the sixteen scores plus the Burger King, Papa Johns, and metro station bonuses, minus 0.04 points for each internet freedom item that is not accessible.",
     mdHint:"Format: city name after '#', then 'field: value' lines. Units are optional (e.g. 18.3°C, 46%, 2940 hours, 12.5M people).\nLatitude, longitude and timezone (e.g. Asia/Seoul) are optional. Without them, only known cities appear on the map.",
     parseFail:"No city information found. Please check the format.",
     man:" million", hour:" hours", month:" mo", deg:"°C", pct:"%",
@@ -389,7 +393,7 @@ const STR = {
     aboutText:"City 120 เป็นบริการที่ช่วยให้คุณเข้าใจสภาพแวดล้อมของเมืองใหญ่ทั่วโลกที่มีประชากรมากกว่า 1.2 ล้านคนได้ง่ายขึ้น",
     close:"ปิด", editMd:"แก้ไขมาร์กดาวน์", download:"ดาวน์โหลดมาร์กดาวน์", upload:"อัปโหลดมาร์กดาวน์",
     resetView:"รีเซ็ตมุมมอง", hint:"คลิกหมุดเพื่อดูข้อมูลเมือง · ลากเพื่อเลื่อน, เลื่อนเมาส์หรือจีบเพื่อซูม",
-    totalScore:"คะแนนรวม / 10", basicInfo:"ข้อมูลพื้นฐาน", scores:"คะแนนประเมิน",
+    totalScore:"คะแนนรวม / 10", basicInfo:"ข้อมูลพื้นฐาน", metroArea:"พื้นที่เขตมหานคร", scores:"คะแนนประเมิน",
     editMdTitle:"มาร์กดาวน์ข้อมูลเมือง", apply:"นำไปใช้",
     country:"ประเทศ", temp:"อุณหภูมิเฉลี่ยทั้งปี", hum:"ความชื้นเฉลี่ยทั้งปี", sun:"แสงแดดรวมทั้งปี",
     pop:"ประชากร (เขตมหานคร)", metroStations:"จำนวนสถานีรถไฟฟ้าและรถราง", foreignTotal:"ชาวต่างชาติที่พำนัก (ทั่วประเทศ)", foreignTop:"สัญชาติต่างชาติที่มากที่สุด",     foreignTop5:"5 สัญชาติต่างชาติที่มากที่สุด", internet:"เวลาใช้อินเทอร์เน็ตเฉลี่ยต่อวัน", infant:"อัตราการตายของทารก", fertility:"อัตราเจริญพันธุ์รวม", station:" สถานี", searchPlaceholder:"ค้นหาเมือง", searchNoResult:"ไม่พบผลลัพธ์", hdi:"HDI ของประเทศ", pisa:"คะแนน PISA", epi:"EF EPI (ความสามารถทางอังกฤษ)", fitw:"Freedom in the World", goc:"Global Organized Crime Index", vat:"VAT",
@@ -398,9 +402,10 @@ const STR = {
     tempOver36:"เดือนที่ร้อนเกิน 36°C", tempUnder0:"เดือนที่ต่ำกว่า 0°C",
     sTemp:"คะแนนอุณหภูมิ", sHum:"คะแนนความชื้น", sSun:"คะแนนแสงแดด",
     sPrecip:"คะแนนฝนสุดขั้ว", sHumM:"คะแนนความชื้นสุดขั้ว", sTempM:"คะแนนอุณหภูมิสุดขั้ว",
-    sHdi:"คะแนน HDI", sPisa:"คะแนน PISA", sEpi:"คะแนน EF EPI", sFitw:"คะแนน Freedom in the World", sGoc:"คะแนน Global Organized Crime Index", sVat:"คะแนน VAT", sInfant:"คะแนนอัตราการตายของทารก", sFert:"คะแนนอัตราเจริญพันธุ์",
-    burgerKing:"จำนวนสาขา Burger King", papaJohns:"จำนวนสาขา Papa Johns", sBurger:"คะแนน Burger King", sPapa:"คะแนน Papa Johns",
-    monthsNote:"แต่ละด้านเริ่มที่ 10 คะแนน อุณหภูมิที่เหมาะสมคือ 23°C และความชื้นที่เหมาะสมคือ 55% ทุก 0.5°C หรือ 1% ที่ห่างออกไปจะถูกหัก 0.2 คะแนน แสงแดดใช้ 2,100 ชั่วโมงเป็นเกณฑ์ ทุก 100 ชั่วโมงที่ต่างกันจะถูกหัก 0.4 คะแนน เดือนที่มีค่าผิดปกติถูกหักเดือนละ 1 คะแนน HDI ของประเทศใช้ 0.90 เป็นเกณฑ์ ต่ำกว่านั้นทุก 0.05 จะถูกหัก 1 คะแนน สูงกว่านั้นได้เพิ่ม 1 คะแนน PISA ใช้ 480 คะแนน EF EPI ใช้ 580 คะแนน และ Freedom in the World ใช้ 70 คะแนน ทุก 10 คะแนนของ PISA หรือ 20 คะแนนของ EF EPI หรือ 5 คะแนนของ Freedom in the World คือ 0.2 คะแนน ทุกคะแนนไม่ต่ำกว่า 0 Global Organized Crime Index ใช้ 3.75 เป็นเกณฑ์ สูงกว่าทุก 0.5 คะแนนจะถูกหัก 0.2 คะแนน ต่ำกว่าทุก 0.5 คะแนนจะได้เพิ่ม 0.2 คะแนน VAT ใช้ 10% เป็นเกณฑ์ สูงกว่าทุก 1% จะถูกหัก 0.4 คะแนน ต่ำกว่าทุก 1% จะได้เพิ่ม 0.4 คะแนน อัตราการตายของทารกใช้ 4.5 เป็นเกณฑ์ ทุก 0.5 ที่สูงกว่าจะถูกหัก 0.2 คะแนน และทุก 0.5 ที่ต่ำกว่าจะได้เพิ่ม 0.2 คะแนน อัตราเจริญพันธุ์รวมใช้ 2.00 เป็นเกณฑ์ ทุก 0.8 ที่สูงกว่าจะได้เพิ่ม 0.2 คะแนน และทุก 0.8 ที่ต่ำกว่าจะถูกหัก 0.2 คะแนน Burger King ใช้ 50 สาขาเป็นเกณฑ์ ทุก 50 สาขาที่เพิ่มขึ้นจะได้เพิ่ม 0.1 คะแนน และทุก 40 สาขาที่ลดลงจะถูกหัก 0.1 คะแนน Papa Johns ใช้ 25 สาขาเป็นเกณฑ์ ทุก 25 สาขาที่เพิ่มขึ้นจะได้เพิ่ม 0.1 คะแนน และทุก 25 สาขาที่ลดลงจะถูกหัก 0.1 คะแนน คะแนนรวมคือค่าเฉลี่ยของคะแนนทั้งสิบหกด้าน",
+    sHdi:"คะแนน HDI", sPisa:"คะแนน PISA", sEpi:"คะแนน EF EPI", sFitw:"คะแนน Freedom in the World", sGoc:"คะแนน Global Organized Crime Index", sVat:"คะแนน VAT", sInfant:"คะแนนอัตราการตายของทารก", sFert:"คะแนนอัตราเจริญพันธุ์", gun:"อัตราการฆาตกรรมด้วยอาวุธปืนต่อประชากร 100,000 คน", poverty:"อัตราความยากจนขั้นรุนแรง (World Data Lab)", sGun:"คะแนนอัตราการฆาตกรรมด้วยอาวุธปืน", sPov:"คะแนนอัตราความยากจนขั้นรุนแรง",
+    burgerKing:"จำนวนสาขา Burger King", papaJohns:"จำนวนสาขา Papa Johns", sBurger:"คะแนนโบนัส Burger King", sPapa:"คะแนนโบนัส Papa Johns", sMetro:"คะแนนโบนัสจำนวนสถานีรถไฟฟ้า",
+    netGoogle:"เสรีภาพอินเทอร์เน็ต - Google", netReddit:"เสรีภาพอินเทอร์เน็ต - Reddit", netX:"เสรีภาพอินเทอร์เน็ต - X (ทวิตเตอร์)", netTelegram:"เสรีภาพอินเทอร์เน็ต - Telegram", netClaude:"เสรีภาพอินเทอร์เน็ต - Claude", netOk:"เข้าถึงได้", netBlocked:"เข้าถึงไม่ได้",
+    monthsNote:"แต่ละด้านเริ่มที่ 10 คะแนน อุณหภูมิที่เหมาะสมคือ 23°C และความชื้นที่เหมาะสมคือ 55% ทุก 0.5°C หรือ 1% ที่ห่างออกไปจะถูกหัก 0.2 คะแนน แสงแดดใช้ 2,100 ชั่วโมงเป็นเกณฑ์ ทุก 100 ชั่วโมงที่ต่างกันจะถูกหัก 0.4 คะแนน เดือนที่มีฝนหรืออุณหภูมิผิดปกติถูกหักเดือนละ 1.2 คะแนน และเดือนที่มีความชื้นผิดปกติถูกหักเดือนละ 2 คะแนน HDI ของประเทศใช้ 0.90 เป็นเกณฑ์ ต่ำกว่านั้นทุก 0.05 จะถูกหัก 1 คะแนน สูงกว่านั้นได้เพิ่ม 1 คะแนน PISA ใช้ 480 คะแนน EF EPI ใช้ 580 คะแนน และ Freedom in the World ใช้ 70 คะแนน ทุก 10 คะแนนของ PISA หรือ 12 คะแนนของ EF EPI คือ 0.2 คะแนน และทุก 5 คะแนนของ Freedom in the World คือ 0.4 คะแนน ทุกคะแนนไม่ต่ำกว่า 0 Global Organized Crime Index ใช้ 3.75 เป็นเกณฑ์ สูงกว่าทุก 0.5 คะแนนจะถูกหัก 0.4 คะแนน ต่ำกว่าทุก 0.5 คะแนนจะได้เพิ่ม 0.4 คะแนน VAT ใช้ 10% เป็นเกณฑ์ สูงกว่าทุก 1% จะถูกหัก 0.4 คะแนน ต่ำกว่าทุก 1% จะได้เพิ่ม 0.4 คะแนน อัตราการตายของทารกใช้ 4.5 เป็นเกณฑ์ ทุก 0.5 ที่สูงกว่าจะถูกหัก 0.2 คะแนน และทุก 0.5 ที่ต่ำกว่าจะได้เพิ่ม 0.2 คะแนน อัตราเจริญพันธุ์รวมใช้ 2.00 เป็นเกณฑ์ ทุก 0.4 ที่สูงกว่าจะได้เพิ่ม 0.4 คะแนน และทุก 0.4 ที่ต่ำกว่าจะถูกหัก 0.4 คะแนน อัตราการฆาตกรรมด้วยอาวุธปืนใช้ 0.0 เป็นเกณฑ์ ทุก 0.4 ที่สูงกว่าจะถูกหัก 0.2 คะแนน อัตราความยากจนขั้นรุนแรงใช้ 0% เป็นเกณฑ์ ทุก 0.5% ที่สูงกว่าจะถูกหัก 0.2 คะแนน Burger King และ Papa Johns เป็นรายการคะแนนโบนัส สาขา 0 แห่งไม่ได้โบนัส 1 ถึง 12 สาขาเพิ่ม 0.04 คะแนน 13 ถึง 24 สาขาเพิ่ม 0.08 คะแนน และตั้งแต่ 25 สาขาเพิ่ม 0.12 คะแนน โบนัสไม่เกิน 0.12 คะแนน เสรีภาพอินเทอร์เน็ตมีห้ารายการ ได้แก่ Google, Reddit, X (ทวิตเตอร์), Telegram และ Claude ถ้าเข้าถึงได้คะแนนไม่เปลี่ยน ถ้าเข้าถึงไม่ได้จะถูกหัก 0.04 คะแนนต่อรายการ จำนวนสถานีรถไฟฟ้าเป็นรายการคะแนนโบนัส สถานี 0 แห่งไม่ได้โบนัส 1 ถึง 48 สถานีเพิ่ม 0.04 คะแนน 49 ถึง 60 สถานีเพิ่ม 0.08 คะแนน และตั้งแต่ 61 สถานีเพิ่ม 0.12 คะแนน คะแนนรวมคือค่าเฉลี่ยของคะแนนทั้งสิบหกด้านบวกโบนัส Burger King, Papa Johns และจำนวนสถานีรถไฟฟ้า และหัก 0.04 คะแนนสำหรับแต่ละรายการเสรีภาพอินเทอร์เน็ตที่เข้าถึงไม่ได้",
     mdHint:"รูปแบบ: ชื่อเมืองอยู่หลัง '#', จากนั้นเป็นบรรทัด 'รายการ: ค่า' หน่วยใส่หรือไม่ใส่ก็ได้ เช่น 18.3°C, 46%, 2940 ชั่วโมง, 125 ล้านคน คะแนน PISA และ EF EPI ใช้รูปแบบเดียวกัน\nละติจูด ลองจิจูด และเขตเวลา (เช่น Asia/Seoul) เป็นข้อมูลเสริม หากไม่มี เมืองที่รู้จักเท่านั้นจะแสดงบนแผนที่",
     parseFail:"ไม่พบข้อมูลเมือง กรุณาตรวจสอบรูปแบบ",
     man:" ล้านคน", hour:" ชั่วโมง", month:" เดือน", deg:"°C", pct:"%",
@@ -411,7 +416,7 @@ const STR = {
     aboutText:"City 120 は、人口120万人以上の世界の主要都市の環境を簡単に知ることができるサービスです。",
     close:"閉じる", editMd:"Markdownを編集", download:"Markdownをダウンロード", upload:"Markdownをアップロード",
     resetView:"表示をリセット", hint:"ピンをクリックすると都市情報が開きます · ドラッグで移動、ホイールやピンチで拡大",
-    totalScore:"総合スコア / 10", basicInfo:"基本情報", scores:"評価スコア",
+    totalScore:"総合スコア / 10", basicInfo:"基本情報", metroArea:"広域圏の範囲", scores:"評価スコア",
     editMdTitle:"都市情報Markdown", apply:"適用",
     country:"国名", temp:"年平均気温", hum:"年平均湿度", sun:"年間日照時間",
     pop:"人口（都市圏）", metroStations:"都市鉄道の駅数", foreignTotal:"在留外国人（全国）", foreignTop:"最多の在留外国人の国籍",     foreignTop5:"在留外国人の国籍トップ5", internet:"1日の平均インターネット利用時間", infant:"乳児死亡率", fertility:"合計特殊出生率", station:"駅", searchPlaceholder:"都市を検索", searchNoResult:"結果なし", hdi:"国のHDI", pisa:"PISAスコア", epi:"EF EPI（英語能力）", fitw:"Freedom in the World", goc:"Global Organized Crime Index", vat:"VAT",
@@ -420,9 +425,10 @@ const STR = {
     tempOver36:"36°C超の月数", tempUnder0:"0°C未満の月数",
     sTemp:"気温スコア", sHum:"湿度スコア", sSun:"日照スコア",
     sPrecip:"降水の極端な月スコア", sHumM:"湿度の極端な月スコア", sTempM:"気温の極端な月スコア",
-    sHdi:"HDIスコア", sPisa:"PISAスコア", sEpi:"EF EPIスコア", sFitw:"Freedom in the Worldスコア", sGoc:"Global Organized Crime Indexスコア", sVat:"VATスコア", sInfant:"乳児死亡率スコア", sFert:"合計特殊出生率スコア",
-    burgerKing:"バーガーキング店舗数", papaJohns:"パパジョンズ店舗数", sBurger:"バーガーキング店舗数スコア", sPapa:"パパジョンズ店舗数スコア",
-    monthsNote:"各項目は10点から始まります。最適な気温は23°C、最適な湿度は55%で、気温0.5°Cまたは湿度1%離れるごとに0.2点が引かれます。日照時間は2100時間が基準で、100時間違うごとに0.4点が引かれます。極端な月は1か月ごとに1点が引かれます。国のHDIは0.90が基準で、0.05下がるごとに1点が引かれ、0.90より高い場合は1点が加わります。PISAは480点、EF EPIは580点、Freedom in the Worldは70点が基準で、PISA10点またはEF EPI20点またはFreedom in the World 5点ごとに0.2点が増減します。すべてのスコアは0点未満にはなりません。Global Organized Crime Indexは3.75点が基準で、0.5点高いごとに0.2点が引かれ、0.5点低いごとに0.2点が加わります。VATは10%が基準で、1%高いごとに0.4点が引かれ、1%低いごとに0.4点が加わります。乳児死亡率は4.5が基準で、0.5高いごとに0.2点が引かれ、0.5低いごとに0.2点が加わります。合計特殊出生率は2.00が基準で、0.8高いごとに0.2点が加わり、0.8低いごとに0.2点が引かれます。バーガーキングの店舗数は50店舗が基準で、50店舗増えるごとに0.1点が加わり、40店舗減るごとに0.1点が引かれます。パパジョンズの店舗数は25店舗が基準で、25店舗増えるごとに0.1点が加わり、25店舗減るごとに0.1点が引かれます。総合スコアは16項目の平均です。",
+    sHdi:"HDIスコア", sPisa:"PISAスコア", sEpi:"EF EPIスコア", sFitw:"Freedom in the Worldスコア", sGoc:"Global Organized Crime Indexスコア", sVat:"VATスコア", sInfant:"乳児死亡率スコア", sFert:"合計特殊出生率スコア", gun:"10万人当たりの銃による殺人率", poverty:"極貧困率（World Data Lab）", sGun:"銃による殺人率スコア", sPov:"極貧困率スコア",
+    burgerKing:"バーガーキング店舗数", papaJohns:"パパジョンズ店舗数", sBurger:"バーガーキング店舗数ボーナス", sPapa:"パパジョンズ店舗数ボーナス", sMetro:"都市鉄道駅数ボーナス",
+    netGoogle:"インターネットの自由 - Google", netReddit:"インターネットの自由 - Reddit", netX:"インターネットの自由 - X（Twitter）", netTelegram:"インターネットの自由 - Telegram", netClaude:"インターネットの自由 - Claude", netOk:"アクセス可能", netBlocked:"アクセス不可",
+    monthsNote:"各項目は10点から始まります。最適な気温は23°C、最適な湿度は55%で、気温0.5°Cまたは湿度1%離れるごとに0.2点が引かれます。日照時間は2100時間が基準で、100時間違うごとに0.4点が引かれます。降水または気温の極端な月は1か月ごとに1.2点が、湿度の極端な月は1か月ごとに2点が引かれます。国のHDIは0.90が基準で、0.05下がるごとに1点が引かれ、0.90より高い場合は1点が加わります。PISAは480点、EF EPIは580点、Freedom in the Worldは70点が基準で、PISA10点またはEF EPI12点ごとに0.2点が、Freedom in the World 5点ごとに0.4点が増減します。すべてのスコアは0点未満にはなりません。Global Organized Crime Indexは3.75点が基準で、0.5点高いごとに0.4点が引かれ、0.5点低いごとに0.4点が加わります。VATは10%が基準で、1%高いごとに0.4点が引かれ、1%低いごとに0.4点が加わります。乳児死亡率は4.5が基準で、0.5高いごとに0.2点が引かれ、0.5低いごとに0.2点が加わります。合計特殊出生率は2.00が基準で、0.4高いごとに0.4点が加わり、0.4低いごとに0.4点が引かれます。銃による殺人率は0.0が基準で、0.4高くなるごとに0.2点が引かれます。極貧困率は0%が基準で、0.5%高くなるごとに0.2点が引かれます。バーガーキングとパパジョンズはボーナス項目です。店舗が0店舗ならボーナスはなく、1店舗から12店舗までは0.04点、13店舗から24店舗までは0.08点、25店舗以上は0.12点が加わります。ボーナスは0.12点を超えません。インターネットの自由はGoogle、Reddit、X（Twitter）、Telegram、Claudeの5項目です。アクセスできる場合はスコアが変わりません。アクセスできない場合は1項目ごとに0.04点が引かれます。都市鉄道の駅数はボーナス項目です。駅が0駅ならボーナスはなく、1駅から48駅までは0.04点、49駅から60駅までは0.08点、61駅以上は0.12点が加わります。総合スコアは16項目の平均にバーガーキング、パパジョンズ、都市鉄道の駅数のボーナスを加え、アクセスできないインターネットの自由の項目ごとに0.04点を引いた値です。",
     mdHint:"形式: '#'の後に都市名、その下に「項目: 値」の行を書きます。単位はあってもなくても構いません（例: 18.3°C、46%、2940時間、125万人）。PISAスコアとEF EPIも同じ形式です。\n緯度・経度・タイムゾーン（例: Asia/Seoul）は任意です。なければ、既知の都市だけが地図に表示されます。",
     parseFail:"都市情報が見つかりませんでした。形式を確認してください。",
     man:"万人", hour:"時間", month:"か月", deg:"°C", pct:"%",
@@ -433,7 +439,7 @@ const STR = {
     aboutText:"City 120 — это сервис, который помогает легко узнать об окружающей среде крупных городов мира с населением более 1,2 млн человек.",
     close:"Закрыть", editMd:"Изменить Markdown", download:"Скачать Markdown", upload:"Загрузить Markdown",
     resetView:"Сбросить вид", hint:"Нажмите на булавку, чтобы открыть информацию о городе · Перетаскивайте для перемещения, колесо мыши или щипок для масштаба",
-    totalScore:"Общий балл / 10", basicInfo:"Основная информация", scores:"Оценки",
+    totalScore:"Общий балл / 10", basicInfo:"Основная информация", metroArea:"Территория агломерации", scores:"Оценки",
     editMdTitle:"Markdown с информацией о городе", apply:"Применить",
     country:"Страна", temp:"Среднегодовая температура", hum:"Среднегодовая влажность", sun:"Годовая продолжительность солнечного сияния",
     pop:"Население (агломерация)", metroStations:"Станций метро и трамвая", foreignTotal:"Иностранные резиденты (по стране)", foreignTop:"Крупнейшее иностранное гражданство",     foreignTop5:"Топ-5 иностранных гражданств", internet:"Среднее время в интернете в день", infant:"Младенческая смертность", fertility:"Суммарный коэффициент рождаемости", station:" станций", searchPlaceholder:"Поиск городов", searchNoResult:"Нет результатов", hdi:"HDI страны", pisa:"Балл PISA", epi:"EF EPI (английский язык)", fitw:"Freedom in the World", goc:"Global Organized Crime Index", vat:"VAT",
@@ -442,9 +448,10 @@ const STR = {
     tempOver36:"Месяцы выше 36°C", tempUnder0:"Месяцы ниже 0°C",
     sTemp:"Балл температуры", sHum:"Балл влажности", sSun:"Балл солнечного света",
     sPrecip:"Балл экстремальных осадков", sHumM:"Балл экстремальной влажности", sTempM:"Балл экстремальной температуры",
-    sHdi:"Балл HDI", sPisa:"Балл PISA", sEpi:"Балл EF EPI", sFitw:"Балл Freedom in the World", sGoc:"Балл Global Organized Crime Index", sVat:"Балл VAT", sInfant:"Балл младенческой смертности", sFert:"Балл рождаемости",
-    burgerKing:"Рестораны Burger King", papaJohns:"Рестораны Papa Johns", sBurger:"Балл Burger King", sPapa:"Балл Papa Johns",
-    monthsNote:"Каждая оценка начинается с 10 баллов. Оптимальная температура — 23°C, оптимальная влажность — 55%; за каждые 0,5°C или 1% отклонения снимается 0,2 балла. Для солнечного света базой являются 2100 часов; за каждые 100 часов разницы снимается 0,4 балла. Экстремальный месяц снимает 1 балл. База HDI страны — 0,90: каждые 0,05 ниже снимают 1 балл, а значение выше 0,90 добавляет 1 балл. Базы PISA, EF EPI и Freedom in the World — 480, 580 и 70 баллов; каждые 10 баллов PISA, 20 баллов EF EPI или 5 баллов Freedom in the World дают 0,2 балла. Все оценки не опускаются ниже 0. База Global Organized Crime Index — 3,75 балла: каждые 0,5 балла выше снимают 0,2 балла, а каждые 0,5 балла ниже добавляют 0,2 балла. База VAT — 10%: каждый 1% выше снимает 0,4 балла, а каждый 1% ниже добавляет 0,4 балла. База младенческой смертности — 4,5: каждые 0,5 выше снимают 0,2 балла, а каждые 0,5 ниже добавляют 0,2 балла. База суммарного коэффициента рождаемости — 2,00: каждые 0,8 выше добавляют 0,2 балла, а каждые 0,8 ниже снимают 0,2 балла. Burger King: база — 50 ресторанов; каждые 50 сверх этого добавляют 0,1 балла, а каждые 40 ниже снимают 0,1 балла. Papa Johns: база — 25 ресторанов; каждые 25 сверх этого добавляют 0,1 балла, а каждые 25 ниже снимают 0,1 балла. Общий балл — среднее шестнадцати оценок.",
+    sHdi:"Балл HDI", sPisa:"Балл PISA", sEpi:"Балл EF EPI", sFitw:"Балл Freedom in the World", sGoc:"Балл Global Organized Crime Index", sVat:"Балл VAT", sInfant:"Балл младенческой смертности", sFert:"Балл рождаемости", gun:"Убийства из огнестрельного оружия на 100 тыс. населения", poverty:"Доля крайней бедности (World Data Lab)", sGun:"Балл убийств из огнестрельного оружия", sPov:"Балл крайней бедности",
+    burgerKing:"Рестораны Burger King", papaJohns:"Рестораны Papa Johns", sBurger:"Бонус Burger King", sPapa:"Бонус Papa Johns", sMetro:"Бонус за станции метро",
+    netGoogle:"Свобода интернета — Google", netReddit:"Свобода интернета — Reddit", netX:"Свобода интернета — X (Twitter)", netTelegram:"Свобода интернета — Telegram", netClaude:"Свобода интернета — Claude", netOk:"Доступно", netBlocked:"Недоступно",
+    monthsNote:"Каждая оценка начинается с 10 баллов. Оптимальная температура — 23°C, оптимальная влажность — 55%; за каждые 0,5°C или 1% отклонения снимается 0,2 балла. Для солнечного света базой являются 2100 часов; за каждые 100 часов разницы снимается 0,4 балла. Экстремальный месяц по осадкам или температуре снимает 1,2 балла, а экстремальный месяц по влажности — 2 балла. База HDI страны — 0,90: каждые 0,05 ниже снимают 1 балл, а значение выше 0,90 добавляет 1 балл. Базы PISA, EF EPI и Freedom in the World — 480, 580 и 70 баллов; каждые 10 баллов PISA или 12 баллов EF EPI дают 0,2 балла, а каждые 5 баллов Freedom in the World — 0,4 балла. Все оценки не опускаются ниже 0. База Global Organized Crime Index — 3,75 балла: каждые 0,5 балла выше снимают 0,4 балла, а каждые 0,5 балла ниже добавляют 0,4 балла. База VAT — 10%: каждый 1% выше снимает 0,4 балла, а каждый 1% ниже добавляет 0,4 балла. База младенческой смертности — 4,5: каждые 0,5 выше снимают 0,2 балла, а каждые 0,5 ниже добавляют 0,2 балла. База суммарного коэффициента рождаемости — 2,00: каждые 0,4 выше добавляют 0,4 балла, а каждые 0,4 ниже снимают 0,4 балла. База убийств из огнестрельного оружия — 0,0: каждые 0,4 выше снимают 0,2 балла. База крайней бедности — 0%: каждые 0,5% выше снимают 0,2 балла. Burger King и Papa Johns — бонусные показатели. При 0 ресторанов бонуса нет; от 1 до 12 ресторанов добавляют 0,04 балла, от 13 до 24 — 0,08 балла, 25 и больше — 0,12 балла. Бонус не превышает 0,12 балла. Свобода интернета включает пять пунктов: Google, Reddit, X (Twitter), Telegram и Claude. Если сервис доступен, балл не меняется. Если сервис недоступен, снимается 0,04 балла за каждый пункт. Станции метро — бонусный показатель. При 0 станций бонуса нет; от 1 до 48 станций добавляют 0,04 балла, от 49 до 60 — 0,08 балла, 61 и больше — 0,12 балла. Общий балл — среднее шестнадцати оценок плюс бонусы Burger King, Papa Johns и за станции метро минус 0,04 балла за каждый недоступный пункт свободы интернета.",
     mdHint:"Формат: название города после '#', ниже — строки 'поле: значение'. Единицы измерения не обязательны (например, 18,3°C, 46%, 2940 часов, 125 млн). Баллы PISA и EF EPI записываются так же.\nШирота, долгота и часовой пояс (например, Asia/Seoul) необязательны. Без них на карте показываются только известные города.",
     parseFail:"Информация о городе не найдена. Проверьте формат.",
     man:" млн чел.", hour:" ч", month:" мес.", deg:"°C", pct:"%",
@@ -455,7 +462,7 @@ const STR = {
     aboutText:"City 120 to usługa, która pomaga łatwo poznać środowisko głównych miast świata liczących ponad 1,2 mln mieszkańców.",
     close:"Zamknij", editMd:"Edytuj Markdown", download:"Pobierz Markdown", upload:"Prześlij Markdown",
     resetView:"Resetuj widok", hint:"Kliknij pinezkę, aby otworzyć informacje o mieście · Przeciągnij, aby przesunąć, kółkiem lub szczypnięciem powiększ",
-    totalScore:"Wynik łączny / 10", basicInfo:"Informacje podstawowe", scores:"Oceny",
+    totalScore:"Wynik łączny / 10", basicInfo:"Informacje podstawowe", metroArea:"Obszar metropolitalny", scores:"Oceny",
     editMdTitle:"Markdown z informacjami o mieście", apply:"Zastosuj",
     country:"Kraj", temp:"Średnia roczna temperatura", hum:"Średnia roczna wilgotność", sun:"Roczne nasłonecznienie",
     pop:"Ludność (obszar metropolitalny)", metroStations:"Liczba stacji metra i tramwaju", foreignTotal:"Cudzoziemcy (cały kraj)", foreignTop:"Największa narodowość obcokrajowców",     foreignTop5:"5 największych narodowości obcokrajowców", internet:"Średni dzienny czas korzystania z internetu", infant:"Umieralność niemowląt", fertility:"Współczynnik dzietności", station:" stacji", searchPlaceholder:"Szukaj miast", searchNoResult:"Brak wyników", hdi:"HDI kraju", pisa:"Wynik PISA", epi:"EF EPI (język angielski)", fitw:"Freedom in the World", goc:"Global Organized Crime Index", vat:"VAT",
@@ -464,9 +471,10 @@ const STR = {
     tempOver36:"Miesiące powyżej 36°C", tempUnder0:"Miesiące poniżej 0°C",
     sTemp:"Wynik temperatury", sHum:"Wynik wilgotności", sSun:"Wynik nasłonecznienia",
     sPrecip:"Wynik skrajnych opadów", sHumM:"Wynik skrajnej wilgotności", sTempM:"Wynik skrajnej temperatury",
-    sHdi:"Wynik HDI", sPisa:"Wynik PISA", sEpi:"Wynik EF EPI", sFitw:"Wynik Freedom in the World", sGoc:"Wynik Global Organized Crime Index", sVat:"Wynik VAT", sInfant:"Wynik umieralności niemowląt", sFert:"Wynik dzietności",
-    burgerKing:"Restauracje Burger King", papaJohns:"Restauracje Papa Johns", sBurger:"Wynik Burger King", sPapa:"Wynik Papa Johns",
-    monthsNote:"Każdy wynik zaczyna się od 10 punktów. Optymalna temperatura to 23°C, a optymalna wilgotność to 55%; za każde 0,5°C lub 1% odchylenia odejmowane jest 0,2 punktu. Nasłonecznienie przyjmuje 2100 godzin jako punkt odniesienia; za każde 100 godzin różnicy odejmowane jest 0,4 punktu. Skrajny miesiąc odejmuje 1 punkt. HDI kraju ma punkt odniesienia 0,90: każde 0,05 poniżej odejmuje 1 punkt, a wartość powyżej 0,90 dodaje 1 punkt. PISA, EF EPI i Freedom in the World mają punkty odniesienia 480, 580 i 70; każde 10 punktów PISA, 20 punktów EF EPI lub 5 punktów Freedom in the World to 0,2 punktu. Każdy wynik nie spada poniżej 0. Global Organized Crime Index ma punkt odniesienia 3,75: każde 0,5 powyżej odejmuje 0,2 punktu, a każde 0,5 poniżej dodaje 0,2 punktu. VAT ma punkt odniesienia 10%: każdy 1% powyżej odejmuje 0,4 punktu, a każdy 1% poniżej dodaje 0,4 punktu. Umieralność niemowląt ma punkt odniesienia 4,5: każde 0,5 powyżej odejmuje 0,2 punktu, a każde 0,5 poniżej dodaje 0,2 punktu. Współczynnik dzietności ma punkt odniesienia 2,00: każde 0,8 powyżej dodaje 0,2 punktu, a każde 0,8 poniżej odejmuje 0,2 punktu. Burger King ma punkt odniesienia 50 restauracji: każde 50 powyżej dodaje 0,1 punktu, a każde 40 poniżej odejmuje 0,1 punktu. Papa Johns ma punkt odniesienia 25 restauracji: każde 25 powyżej dodaje 0,1 punktu, a każde 25 poniżej odejmuje 0,1 punktu. Wynik łączny jest średnią szesnastu wyników.",
+    sHdi:"Wynik HDI", sPisa:"Wynik PISA", sEpi:"Wynik EF EPI", sFitw:"Wynik Freedom in the World", sGoc:"Wynik Global Organized Crime Index", sVat:"Wynik VAT", sInfant:"Wynik umieralności niemowląt", sFert:"Wynik dzietności", gun:"Wskaźnik zabójstw bronią palną na 100 000 mieszkańców", poverty:"Wskaźnik skrajnego ubóstwa (World Data Lab)", sGun:"Wynik zabójstw bronią palną", sPov:"Wynik skrajnego ubóstwa",
+    burgerKing:"Restauracje Burger King", papaJohns:"Restauracje Papa Johns", sBurger:"Bonus Burger King", sPapa:"Bonus Papa Johns", sMetro:"Bonus za stacje metra",
+    netGoogle:"Wolność internetu – Google", netReddit:"Wolność internetu – Reddit", netX:"Wolność internetu – X (Twitter)", netTelegram:"Wolność internetu – Telegram", netClaude:"Wolność internetu – Claude", netOk:"Dostępne", netBlocked:"Niedostępne",
+    monthsNote:"Każdy wynik zaczyna się od 10 punktów. Optymalna temperatura to 23°C, a optymalna wilgotność to 55%; za każde 0,5°C lub 1% odchylenia odejmowane jest 0,2 punktu. Nasłonecznienie przyjmuje 2100 godzin jako punkt odniesienia; za każde 100 godzin różnicy odejmowane jest 0,4 punktu. Skrajny miesiąc opadów lub temperatury odejmuje 1,2 punktu, a skrajny miesiąc wilgotności odejmuje 2 punkty. HDI kraju ma punkt odniesienia 0,90: każde 0,05 poniżej odejmuje 1 punkt, a wartość powyżej 0,90 dodaje 1 punkt. PISA, EF EPI i Freedom in the World mają punkty odniesienia 480, 580 i 70; każde 10 punktów PISA lub 12 punktów EF EPI to 0,2 punktu, a każde 5 punktów Freedom in the World to 0,4 punktu. Każdy wynik nie spada poniżej 0. Global Organized Crime Index ma punkt odniesienia 3,75: każde 0,5 powyżej odejmuje 0,4 punktu, a każde 0,5 poniżej dodaje 0,4 punktu. VAT ma punkt odniesienia 10%: każdy 1% powyżej odejmuje 0,4 punktu, a każdy 1% poniżej dodaje 0,4 punktu. Umieralność niemowląt ma punkt odniesienia 4,5: każde 0,5 powyżej odejmuje 0,2 punktu, a każde 0,5 poniżej dodaje 0,2 punktu. Współczynnik dzietności ma punkt odniesienia 2,00: każde 0,4 powyżej dodaje 0,4 punktu, a każde 0,4 poniżej odejmuje 0,4 punktu. Zabójstwa bronią palną mają punkt odniesienia 0,0: każde 0,4 powyżej odejmuje 0,2 punktu. Skrajne ubóstwo ma punkt odniesienia 0%: każde 0,5% powyżej odejmuje 0,2 punktu. Burger King i Papa Johns to pozycje bonusowe. Przy 0 restauracjach nie ma bonusu; od 1 do 12 restauracji dodaje 0,04 punktu, od 13 do 24 dodaje 0,08 punktu, a 25 lub więcej dodaje 0,12 punktu. Bonus nie przekracza 0,12 punktu. Wolność internetu obejmuje pięć pozycji: Google, Reddit, X (Twitter), Telegram i Claude. Jeśli usługa jest dostępna, wynik się nie zmienia. Jeśli usługa jest niedostępna, odejmuje się 0,04 punktu za każdą pozycję. Stacje metra to pozycja bonusowa. Przy 0 stacjach nie ma bonusu; od 1 do 48 stacji dodaje 0,04 punktu, od 49 do 60 dodaje 0,08 punktu, a 61 lub więcej dodaje 0,12 punktu. Wynik łączny to średnia szesnastu wyników plus bonusy Burger King, Papa Johns i za stacje metra minus 0,04 punktu za każdą niedostępną pozycję wolności internetu.",
     mdHint:"Format: nazwa miasta po '#', poniżej linie 'pole: wartość'. Jednostki są opcjonalne (np. 18,3°C, 46%, 2940 godzin, 125 mln). Wyniki PISA i EF EPI zapisuje się tak samo.\nSzerokość, długość geograficzna i strefa czasowa (np. Asia/Seoul) są opcjonalne. Bez nich na mapie pojawią się tylko znane miasta.",
     parseFail:"Nie znaleziono informacji o mieście. Sprawdź format.",
     man:" mln", hour:" godz.", month:" mies.", deg:"°C", pct:"%",
@@ -477,7 +485,7 @@ const STR = {
     aboutText:"City 120 est un service qui vous aide à découvrir facilement l’environnement des grandes villes du monde de plus de 1,2 million d’habitants.",
     close:"Fermer", editMd:"Modifier le Markdown", download:"Télécharger le Markdown", upload:"Importer le Markdown",
     resetView:"Réinitialiser l’affichage", hint:"Cliquez sur une épingle pour ouvrir les infos de la ville · Glissez pour déplacer, molette ou pincer pour zoomer",
-    totalScore:"Score total / 10", basicInfo:"Informations de base", scores:"Scores",
+    totalScore:"Score total / 10", basicInfo:"Informations de base", metroArea:"Aire métropolitaine", scores:"Scores",
     editMdTitle:"Markdown des informations de ville", apply:"Appliquer",
     country:"Pays", temp:"Température annuelle moyenne", hum:"Humidité annuelle moyenne", sun:"Ensoleillement annuel",
     pop:"Population (aire métropolitaine)", metroStations:"Stations de métro et de tramway", foreignTotal:"Résidents étrangers (pays)", foreignTop:"Nationalité étrangère la plus nombreuse",     foreignTop5:"5 principales nationalités étrangères", internet:"Temps d'utilisation d'internet par jour", infant:"Mortalité infantile", fertility:"Indice de fécondité", station:" stations", searchPlaceholder:"Rechercher une ville", searchNoResult:"Aucun résultat", hdi:"IDH du pays", pisa:"Score PISA", epi:"EF EPI (anglais)", fitw:"Freedom in the World", goc:"Global Organized Crime Index", vat:"VAT",
@@ -486,9 +494,10 @@ const STR = {
     tempOver36:"Mois au-dessus de 36 °C", tempUnder0:"Mois en dessous de 0 °C",
     sTemp:"Score de température", sHum:"Score d’humidité", sSun:"Score d’ensoleillement",
     sPrecip:"Score des mois extrêmes de pluie", sHumM:"Score des mois extrêmes d’humidité", sTempM:"Score des mois extrêmes de température",
-    sHdi:"Score IDH", sPisa:"Score PISA", sEpi:"Score EF EPI", sFitw:"Score Freedom in the World", sGoc:"Score Global Organized Crime Index", sVat:"Score VAT", sInfant:"Score de mortalité infantile", sFert:"Score de fécondité",
-    burgerKing:"Restaurants Burger King", papaJohns:"Restaurants Papa Johns", sBurger:"Score Burger King", sPapa:"Score Papa Johns",
-    monthsNote:"Chaque score commence à 10 points. La température optimale est de 23 °C et l’humidité optimale de 55 % ; chaque écart de 0,5 °C ou de 1 % retire 0,2 point. L’ensoleillement prend 2 100 heures comme référence ; chaque écart de 100 heures retire 0,4 point. Un mois extrême retire 1 point. L’IDH du pays a pour référence 0,90 : chaque baisse de 0,05 retire 1 point, et une valeur supérieure à 0,90 ajoute 1 point. Les références PISA, EF EPI et Freedom in the World sont 480, 580 et 70 points ; chaque tranche de 10 points PISA, 20 points EF EPI ou 5 points Freedom in the World vaut 0,2 point. Chaque score ne descend pas sous 0. Le Global Organized Crime Index a pour référence 3,75 points : chaque tranche de 0,5 point au-dessus retire 0,2 point, et chaque tranche de 0,5 point en dessous ajoute 0,2 point. La TVA (VAT) a pour référence 10 % : chaque tranche de 1 % au-dessus retire 0,4 point, et chaque tranche de 1 % en dessous ajoute 0,4 point. La mortalité infantile a pour référence 4,5 : chaque tranche de 0,5 au-dessus retire 0,2 point, et chaque tranche de 0,5 en dessous ajoute 0,2 point. L’indice de fécondité a pour référence 2,00 : chaque tranche de 0,8 au-dessus ajoute 0,2 point, et chaque tranche de 0,8 en dessous retire 0,2 point. Burger King a pour référence 50 restaurants : chaque tranche de 50 au-dessus ajoute 0,1 point, et chaque tranche de 40 en dessous retire 0,1 point. Papa Johns a pour référence 25 restaurants : chaque tranche de 25 au-dessus ajoute 0,1 point, et chaque tranche de 25 en dessous retire 0,1 point. Le score total est la moyenne des seize scores.",
+    sHdi:"Score IDH", sPisa:"Score PISA", sEpi:"Score EF EPI", sFitw:"Score Freedom in the World", sGoc:"Score Global Organized Crime Index", sVat:"Score VAT", sInfant:"Score de mortalité infantile", sFert:"Score de fécondité", gun:"Taux d’homicides par arme à feu pour 100 000 habitants", poverty:"Taux d’extrême pauvreté (World Data Lab)", sGun:"Score du taux d’homicides par arme à feu", sPov:"Score d’extrême pauvreté",
+    burgerKing:"Restaurants Burger King", papaJohns:"Restaurants Papa Johns", sBurger:"Bonus Burger King", sPapa:"Bonus Papa Johns", sMetro:"Bonus stations de métro",
+    netGoogle:"Liberté d’Internet – Google", netReddit:"Liberté d’Internet – Reddit", netX:"Liberté d’Internet – X (Twitter)", netTelegram:"Liberté d’Internet – Telegram", netClaude:"Liberté d’Internet – Claude", netOk:"Accessible", netBlocked:"Inaccessible",
+    monthsNote:"Chaque score commence à 10 points. La température optimale est de 23 °C et l’humidité optimale de 55 % ; chaque écart de 0,5 °C ou de 1 % retire 0,2 point. L’ensoleillement prend 2 100 heures comme référence ; chaque écart de 100 heures retire 0,4 point. Un mois extrême de pluie ou de température retire 1,2 point, et un mois extrême d’humidité retire 2 points. L’IDH du pays a pour référence 0,90 : chaque baisse de 0,05 retire 1 point, et une valeur supérieure à 0,90 ajoute 1 point. Les références PISA, EF EPI et Freedom in the World sont 480, 580 et 70 points ; chaque tranche de 10 points PISA ou 12 points EF EPI vaut 0,2 point, et chaque tranche de 5 points Freedom in the World vaut 0,4 point. Chaque score ne descend pas sous 0. Le Global Organized Crime Index a pour référence 3,75 points : chaque tranche de 0,5 point au-dessus retire 0,4 point, et chaque tranche de 0,5 point en dessous ajoute 0,4 point. La TVA (VAT) a pour référence 10 % : chaque tranche de 1 % au-dessus retire 0,4 point, et chaque tranche de 1 % en dessous ajoute 0,4 point. La mortalité infantile a pour référence 4,5 : chaque tranche de 0,5 au-dessus retire 0,2 point, et chaque tranche de 0,5 en dessous ajoute 0,2 point. L’indice de fécondité a pour référence 2,00 : chaque tranche de 0,4 au-dessus ajoute 0,4 point, et chaque tranche de 0,4 en dessous retire 0,4 point. Les homicides par arme à feu ont pour référence 0,0 : chaque tranche de 0,4 au-dessus retire 0,2 point. L’extrême pauvreté a pour référence 0 % : chaque tranche de 0,5 % au-dessus retire 0,2 point. Burger King et Papa Johns sont des éléments bonus. Avec 0 restaurant, il n’y a pas de bonus ; de 1 à 12 restaurants ajoutent 0,04 point, de 13 à 24 ajoutent 0,08 point, et 25 ou plus ajoutent 0,12 point. Le bonus ne dépasse pas 0,12 point. La liberté d’Internet comprend cinq éléments : Google, Reddit, X (Twitter), Telegram et Claude. Si un service est accessible, le score ne change pas. S’il est inaccessible, 0,04 point est retiré pour chaque élément. Les stations de métro sont un élément de bonus. Avec 0 station, il n’y a pas de bonus ; de 1 à 48 stations ajoutent 0,04 point, de 49 à 60 ajoutent 0,08 point et 61 ou plus ajoutent 0,12 point. Le score total est la moyenne des seize scores plus les bonus Burger King, Papa Johns et stations de métro, moins 0,04 point pour chaque élément de liberté d’Internet inaccessible.",
     mdHint:"Format : le nom de la ville après '#', puis des lignes 'champ : valeur'. Les unités sont facultatives (ex. : 18,3 °C, 46 %, 2940 heures, 1,25 million). Les scores PISA et EF EPI utilisent le même format.\nLa latitude, la longitude et le fuseau horaire (ex. : Asia/Seoul) sont facultatifs. Sans eux, seules les villes connues s’affichent sur la carte.",
     parseFail:"Aucune information de ville trouvée. Vérifiez le format.",
     man:" millions", hour:" heures", month:" mois", deg:"°C", pct:"%",
@@ -499,7 +508,7 @@ const STR = {
     aboutText:"City 120 是一款帮助您轻松了解 120 万以上世界主要城市环境的服务。",
     close:"关闭", editMd:"编辑 Markdown", download:"下载 Markdown", upload:"上传 Markdown",
     resetView:"重置视图", hint:"单击图钉打开城市信息 · 拖动平移，双指或滚轮缩放",
-    totalScore:"综合得分 / 10", basicInfo:"基本信息", scores:"评分",
+    totalScore:"综合得分 / 10", basicInfo:"基本信息", metroArea:"都市圈范围", scores:"评分",
     editMdTitle:"城市信息 Markdown", apply:"应用",
     country:"国家", temp:"年平均温度", hum:"年平均湿度", sun:"年日照时长",
     pop:"人口（都市圈）", metroStations:"轨道交通车站数", foreignTotal:"居留外国人（全国）", foreignTop:"最多居留外国人国籍",     foreignTop5:"前五大居留外国人国籍", internet:"日均互联网使用时间", infant:"婴儿死亡率", fertility:"总和生育率", station:"站", searchPlaceholder:"搜索城市", searchNoResult:"无结果", hdi:"国家 HDI", pisa:"PISA 分数", epi:"EF EPI（英语能力）", fitw:"Freedom in the World", goc:"Global Organized Crime Index", vat:"VAT",
@@ -508,9 +517,10 @@ const STR = {
     tempOver36:"气温超过 36°C 的月份数", tempUnder0:"气温低于 0°C 的月份数",
     sTemp:"温度分", sHum:"湿度分", sSun:"日照分",
     sPrecip:"降水极端月份分", sHumM:"湿度极端月份分", sTempM:"温度极端月份分",
-    sHdi:"国家 HDI 分", sPisa:"PISA 分", sEpi:"EF EPI 分", sFitw:"Freedom in the World 分", sGoc:"Global Organized Crime Index 分", sVat:"VAT 分", sInfant:"婴儿死亡率分", sFert:"生育率分",
-    burgerKing:"汉堡王门店数", papaJohns:"棒约翰门店数", sBurger:"汉堡王门店数分", sPapa:"棒约翰门店数分",
-    monthsNote:"每项从 10 分开始。温度以 23°C、湿度以 55% 为基准，每偏离 0.5°C 或 1% 扣 0.2 分。日照以 2100 小时为基准，每相差 100 小时扣 0.4 分。极端月份每月扣 1 分。国家 HDI 以 0.90 为基准，每低 0.05 扣 1 分，高于 0.90 加 1 分。PISA 以 480 分、EF EPI 以 580 分、Freedom in the World 以 70 分为基准，每 10 分 PISA、20 分 EF EPI 或 5 分 Freedom in the World 加减 0.2 分。Global Organized Crime Index 以 3.75 分为基准，每高 0.5 分扣 0.2 分，每低 0.5 分加 0.2 分。VAT 以 10% 为基准，每高 1% 扣 0.4 分，每低 1% 加 0.4 分。所有分数不低于 0 分。婴儿死亡率以 4.5 为基准，每高 0.5 扣 0.2 分，每低 0.5 加 0.2 分。总和生育率以 2.00 为基准，每高 0.8 加 0.2 分，每低 0.8 扣 0.2 分。汉堡王以 50 家门店为基准，每增加 50 家加 0.1 分，每减少 40 家扣 0.1 分。棒约翰以 25 家门店为基准，每增加 25 家加 0.1 分，每减少 25 家扣 0.1 分。综合得分是十六项分数的平均值。",
+    sHdi:"国家 HDI 分", sPisa:"PISA 分", sEpi:"EF EPI 分", sFitw:"Freedom in the World 分", sGoc:"Global Organized Crime Index 分", sVat:"VAT 分", sInfant:"婴儿死亡率分", sFert:"生育率分", gun:"每10万人枪械凶杀率", poverty:"极端贫困率 (World Data Lab)", sGun:"枪械凶杀率分", sPov:"极端贫困率分",
+    burgerKing:"汉堡王门店数", papaJohns:"棒约翰门店数", sBurger:"汉堡王门店数加分", sPapa:"棒约翰门店数加分", sMetro:"地铁站数加分",
+    netGoogle:"互联网自由 - 谷歌", netReddit:"互联网自由 - Reddit", netX:"互联网自由 - X（推特）", netTelegram:"互联网自由 - Telegram", netClaude:"互联网自由 - Claude", netOk:"可访问", netBlocked:"无法访问",
+    monthsNote:"每项从 10 分开始。温度以 23°C、湿度以 55% 为基准，每偏离 0.5°C 或 1% 扣 0.2 分。日照以 2100 小时为基准，每相差 100 小时扣 0.4 分。降水和温度的极端月份每月扣 1.2 分，湿度的极端月份每月扣 2 分。国家 HDI 以 0.90 为基准，每低 0.05 扣 1 分，高于 0.90 加 1 分。PISA 以 480 分、EF EPI 以 580 分、Freedom in the World 以 70 分为基准，每 10 分 PISA 或 12 分 EF EPI 加减 0.2 分，每 5 分 Freedom in the World 加减 0.4 分。Global Organized Crime Index 以 3.75 分为基准，每高 0.5 分扣 0.4 分，每低 0.5 分加 0.4 分。VAT 以 10% 为基准，每高 1% 扣 0.4 分，每低 1% 加 0.4 分。所有分数不低于 0 分。婴儿死亡率以 4.5 为基准，每高 0.5 扣 0.2 分，每低 0.5 加 0.2 分。总和生育率以 2.00 为基准，每高 0.4 加 0.4 分，每低 0.4 扣 0.4 分。枪械凶杀率以 0.0 为基准，每高 0.4 扣 0.2 分。极端贫困率以 0% 为基准，每高 0.5% 扣 0.2 分。汉堡王和棒约翰是加分项。门店为 0 家时不加分，1 至 12 家加 0.04 分，13 至 24 家加 0.08 分，25 家及以上加 0.12 分。加分不超过 0.12 分。互联网自由有五项：谷歌、Reddit、X（推特）、Telegram 和 Claude。可以访问时分数不变，无法访问时每项扣 0.04 分。地铁站数是加分项。车站为 0 座时不加分，1 至 48 座加 0.04 分，49 至 60 座加 0.08 分，61 座及以上加 0.12 分。综合得分是十六项分数的平均值加上汉堡王、棒约翰和地铁站数的加分，再减去每个无法访问的互联网自由项目的 0.04 分。",
     mdHint:"格式：'#' 后写城市名，下面写 '项目: 值' 行。单位可写可不写（例如 18.3°C、46%、2940 小时、125 万人）。PISA 分数和 EF EPI 分数用相同格式。\n纬度、经度和时区（如 Asia/Seoul）为可选项。没有时，已知城市才会在地图上显示。",
     parseFail:"未找到城市信息。请检查格式。",
     man:"万人", hour:"小时", month:"个月", deg:"°C", pct:"%",
@@ -521,7 +531,7 @@ const STR = {
     aboutText:"City 120 是一款幫助你輕鬆瞭解 120 萬以上世界主要城市環境的服務。",
     close:"關閉", editMd:"編輯 Markdown", download:"下載 Markdown", upload:"上傳 Markdown",
     resetView:"重設畫面", hint:"點按圖釘開啟城市資訊 · 拖曳平移，雙指或滾輪縮放",
-    totalScore:"綜合分數 / 10", basicInfo:"基本資訊", scores:"評分",
+    totalScore:"綜合分數 / 10", basicInfo:"基本資訊", metroArea:"都會圈範圍", scores:"評分",
     editMdTitle:"城市資訊 Markdown", apply:"套用",
     country:"國家", temp:"年平均溫度", hum:"年平均濕度", sun:"年日照時長",
     pop:"人口（都會圈）", metroStations:"軌道交通車站數", foreignTotal:"居留外國人（全國）", foreignTop:"最多居留外國人國籍",     foreignTop5:"前五大居留外國人國籍", internet:"每日平均上網時間", infant:"嬰兒死亡率", fertility:"總和生育率", station:"站", searchPlaceholder:"搜尋城市", searchNoResult:"沒有結果", hdi:"國家 HDI", pisa:"PISA 分數", epi:"EF EPI（英語能力）", fitw:"Freedom in the World", goc:"Global Organized Crime Index", vat:"VAT",
@@ -530,9 +540,10 @@ const STR = {
     tempOver36:"氣溫超過 36°C 的月份數", tempUnder0:"氣溫低於 0°C 的月份數",
     sTemp:"溫度分數", sHum:"濕度分數", sSun:"日照分數",
     sPrecip:"降水極端月份分數", sHumM:"濕度極端月份分數", sTempM:"溫度極端月份分數",
-    sHdi:"國家 HDI 分數", sPisa:"PISA 分數", sEpi:"EF EPI 分數", sFitw:"Freedom in the World 分數", sGoc:"Global Organized Crime Index 分數", sVat:"VAT 分數", sInfant:"嬰兒死亡率分數", sFert:"生育率分數",
-    burgerKing:"漢堡王門市數", papaJohns:"棒約翰門市數", sBurger:"漢堡王門市數分數", sPapa:"棒約翰門市數分數",
-    monthsNote:"每一項都從 10 分開始。溫度以 23°C、濕度以 55% 為基準，每偏離 0.5°C 或 1% 扣 0.2 分。日照以 2100 小時為基準，每相差 100 小時扣 0.4 分。極端月份每月扣 1 分。國家 HDI 以 0.90 為基準，每低 0.05 扣 1 分，高於 0.90 加 1 分。PISA 以 480 分、EF EPI 以 580 分、Freedom in the World 以 70 分為基準，每 10 分 PISA、20 分 EF EPI 或 5 分 Freedom in the World 加減 0.2 分。Global Organized Crime Index 以 3.75 分為基準，每高 0.5 分扣 0.2 分，每低 0.5 分加 0.2 分。VAT 以 10% 為基準，每高 1% 扣 0.4 分，每低 1% 加 0.4 分。所有分數不低於 0 分。嬰兒死亡率以 4.5 為基準，每高 0.5 扣 0.2 分，每低 0.5 加 0.2 分。總和生育率以 2.00 為基準，每高 0.8 加 0.2 分，每低 0.8 扣 0.2 分。漢堡王以 50 家門市為基準，每增加 50 家加 0.1 分，每減少 40 家扣 0.1 分。棒約翰以 25 家門市為基準，每增加 25 家加 0.1 分，每減少 25 家扣 0.1 分。總分是十六項分數的平均值。",
+    sHdi:"國家 HDI 分數", sPisa:"PISA 分數", sEpi:"EF EPI 分數", sFitw:"Freedom in the World 分數", sGoc:"Global Organized Crime Index 分數", sVat:"VAT 分數", sInfant:"嬰兒死亡率分數", sFert:"生育率分數", gun:"每10萬人槍械兇殺率", poverty:"極端貧困率 (World Data Lab)", sGun:"槍械兇殺率分數", sPov:"極端貧困率分數",
+    burgerKing:"漢堡王門市數", papaJohns:"棒約翰門市數", sBurger:"漢堡王門市數加分", sPapa:"棒約翰門市數加分", sMetro:"地鐵站數加分",
+    netGoogle:"網際網路自由 - Google", netReddit:"網際網路自由 - Reddit", netX:"網際網路自由 - X（推特）", netTelegram:"網際網路自由 - Telegram", netClaude:"網際網路自由 - Claude", netOk:"可存取", netBlocked:"無法存取",
+    monthsNote:"每一項都從 10 分開始。溫度以 23°C、濕度以 55% 為基準，每偏離 0.5°C 或 1% 扣 0.2 分。日照以 2100 小時為基準，每相差 100 小時扣 0.4 分。降水和溫度的極端月份每月扣 1.2 分，濕度的極端月份每月扣 2 分。國家 HDI 以 0.90 為基準，每低 0.05 扣 1 分，高於 0.90 加 1 分。PISA 以 480 分、EF EPI 以 580 分、Freedom in the World 以 70 分為基準，每 10 分 PISA 或 12 分 EF EPI 加減 0.2 分，每 5 分 Freedom in the World 加減 0.4 分。Global Organized Crime Index 以 3.75 分為基準，每高 0.5 分扣 0.4 分，每低 0.5 分加 0.4 分。VAT 以 10% 為基準，每高 1% 扣 0.4 分，每低 1% 加 0.4 分。所有分數不低於 0 分。嬰兒死亡率以 4.5 為基準，每高 0.5 扣 0.2 分，每低 0.5 加 0.2 分。總和生育率以 2.00 為基準，每高 0.4 加 0.4 分，每低 0.4 扣 0.4 分。槍械兇殺率以 0.0 為基準，每高 0.4 扣 0.2 分。極端貧困率以 0% 為基準，每高 0.5% 扣 0.2 分。漢堡王和棒約翰是加分項。門市為 0 家時不加分，1 至 12 家加 0.04 分，13 至 24 家加 0.08 分，25 家及以上加 0.12 分。加分不超過 0.12 分。網際網路自由有五項：Google、Reddit、X（推特）、Telegram 和 Claude。可以存取時分數不變，無法存取時每項扣 0.04 分。地鐵站數是加分項。車站為 0 座時不加分，1 至 48 座加 0.04 分，49 至 60 座加 0.08 分，61 座及以上加 0.12 分。總分是十六項分數的平均值加上漢堡王、棒約翰和地鐵站數的加分，再減去每個無法存取的網際網路自由項目的 0.04 分。",
     mdHint:"格式：'#' 後寫城市名稱，下面寫 '項目: 值' 行。單位可寫可不寫（例如 18.3°C、46%、2940 小時、125 萬人）。PISA 分數和 EF EPI 分數用相同格式。\n緯度、經度和時區（如 Asia/Seoul）為選填項。沒有時，已知城市才會出現在地圖上。",
     parseFail:"找不到城市資訊。請檢查格式。",
     man:"萬人", hour:"小時", month:"個月", deg:"°C", pct:"%",
@@ -543,7 +554,7 @@ const STR = {
     aboutText:"City 120 係一個幫你輕鬆了解人口超過 120 萬嘅世界主要城市環境嘅服務。",
     close:"關閉", editMd:"編輯 Markdown", download:"下載 Markdown", upload:"上傳 Markdown",
     resetView:"重設畫面", hint:"撳圖釘開城市資料 · 拖嚟移動，雙指或者滾輪放大",
-    totalScore:"總分 / 10", basicInfo:"基本資料", scores:"評分",
+    totalScore:"總分 / 10", basicInfo:"基本資料", metroArea:"都會圈範圍", scores:"評分",
     editMdTitle:"城市資料 Markdown", apply:"套用",
     country:"國家", temp:"年平均溫度", hum:"年平均濕度", sun:"全年日照",
     pop:"人口（都會區）", metroStations:"軌道交通站數", foreignTotal:"居留外國人（全國）", foreignTop:"最多居留外國人國籍",     foreignTop5:"五大居留外國人國籍", internet:"每日平均上網時間", infant:"嬰兒死亡率", fertility:"總和生育率", station:"站", searchPlaceholder:"搵城市", searchNoResult:"冇結果", hdi:"國家 HDI", pisa:"PISA 分數", epi:"EF EPI（英文能力）", fitw:"Freedom in the World", goc:"Global Organized Crime Index", vat:"VAT",
@@ -552,9 +563,10 @@ const STR = {
     tempOver36:"氣溫超過 36°C 嘅月份數", tempUnder0:"氣溫低過 0°C 嘅月份數",
     sTemp:"溫度分數", sHum:"濕度分數", sSun:"日照分數",
     sPrecip:"降雨極端月份分數", sHumM:"濕度極端月份分數", sTempM:"氣溫極端月份分數",
-    sHdi:"國家 HDI 分數", sPisa:"PISA 分數", sEpi:"EF EPI 分數", sFitw:"Freedom in the World 分數", sGoc:"Global Organized Crime Index 分數", sVat:"VAT 分數", sInfant:"嬰兒死亡率分數", sFert:"生育率分數",
-    burgerKing:"漢堡王分店數", papaJohns:"棒約翰分店數", sBurger:"漢堡王分店數分數", sPapa:"棒約翰分店數分數",
-    monthsNote:"每一項都由 10 分開始。溫度以 23°C、濕度以 55% 做基準，每偏離 0.5°C 或者 1% 就扣 0.2 分。日照以 2100 小時做基準，每差 100 小時扣 0.4 分。極端月份個月計扣 1 分。國家 HDI 以 0.90 做基準，每低 0.05 扣 1 分，高過 0.90 加 1 分。PISA 以 480 分、EF EPI 以 580 分、Freedom in the World 以 70 分做基準，每 10 分 PISA、20 分 EF EPI 或者 5 分 Freedom in the World 加減 0.2 分。Global Organized Crime Index 以 3.75 分做基準，每高 0.5 分扣 0.2 分，每低 0.5 分加 0.2 分。VAT 以 10% 做基準，每高 1% 扣 0.4 分，每低 1% 加 0.4 分。所有分數唔會低過 0 分。嬰兒死亡率以 4.5 做基準，每高 0.5 扣 0.2 分，每低 0.5 加 0.2 分。總和生育率以 2.00 做基準，每高 0.8 加 0.2 分，每低 0.8 扣 0.2 分。漢堡王以 50 間分店做基準，每多 50 間加 0.1 分，每少 40 間扣 0.1 分。棒約翰以 25 間分店做基準，每多 25 間加 0.1 分，每少 25 間扣 0.1 分。總分係十六項分數嘅平均。",
+    sHdi:"國家 HDI 分數", sPisa:"PISA 分數", sEpi:"EF EPI 分數", sFitw:"Freedom in the World 分數", sGoc:"Global Organized Crime Index 分數", sVat:"VAT 分數", sInfant:"嬰兒死亡率分數", sFert:"生育率分數", gun:"每10萬人槍械兇殺率", poverty:"極端貧困率 (World Data Lab)", sGun:"槍械兇殺率分數", sPov:"極端貧困率分數",
+    burgerKing:"漢堡王分店數", papaJohns:"棒約翰分店數", sBurger:"漢堡王分店數加分", sPapa:"棒約翰分店數加分", sMetro:"地鐵站數加分",
+    netGoogle:"互聯網自由 - Google", netReddit:"互聯網自由 - Reddit", netX:"互聯網自由 - X（Twitter）", netTelegram:"互聯網自由 - Telegram", netClaude:"互聯網自由 - Claude", netOk:"可以連接", netBlocked:"唔可以連接",
+    monthsNote:"每一項都由 10 分開始。溫度以 23°C、濕度以 55% 做基準，每偏離 0.5°C 或者 1% 就扣 0.2 分。日照以 2100 小時做基準，每差 100 小時扣 0.4 分。降雨同溫度嘅極端月份每個月扣 1.2 分，濕度嘅極端月份每個月扣 2 分。國家 HDI 以 0.90 做基準，每低 0.05 扣 1 分，高過 0.90 加 1 分。PISA 以 480 分、EF EPI 以 580 分、Freedom in the World 以 70 分做基準，每 10 分 PISA 或者 12 分 EF EPI 加減 0.2 分，每 5 分 Freedom in the World 加減 0.4 分。Global Organized Crime Index 以 3.75 分做基準，每高 0.5 分扣 0.4 分，每低 0.5 分加 0.4 分。VAT 以 10% 做基準，每高 1% 扣 0.4 分，每低 1% 加 0.4 分。所有分數唔會低過 0 分。嬰兒死亡率以 4.5 做基準，每高 0.5 扣 0.2 分，每低 0.5 加 0.2 分。總和生育率以 2.00 做基準，每高 0.4 加 0.4 分，每低 0.4 扣 0.4 分。槍械兇殺率以 0.0 做基準，每高 0.4 扣 0.2 分。極端貧窮率以 0% 做基準，每高 0.5% 扣 0.2 分。漢堡王同棒約翰係加分項。分店 0 間唔加分，1 至 12 間加 0.04 分，13 至 24 間加 0.08 分，25 間或以上加 0.12 分。加分唔超過 0.12 分。互聯網自由有五項：Google、Reddit、X（Twitter）、Telegram 同 Claude。可以連接嘅話分數唔變，唔可以連接嘅話每項扣 0.04 分。地鐵站數係加分項。車站 0 個唔加分，1 至 48 個加 0.04 分，49 至 60 個加 0.08 分，61 個或以上加 0.12 分。總分係十六項分數嘅平均加漢堡王、棒約翰同地鐵站數嘅加分，再減去每個唔可以連接嘅互聯網自由項目嘅 0.04 分。",
     mdHint:"格式：'#' 之後寫城市名，下面寫 '項目: 值' 行。單位寫唔寫都得（例如 18.3°C、46%、2940 小時、125 萬人）。PISA 分數同 EF EPI 分數用一樣格式。\n緯度、經度同埋時區（例如 Asia/Seoul）係選填。冇嘅話，只有已知城市先會喺地圖出現。",
     parseFail:"搵唔到城市資料。請檢查格式。",
     man:"萬人", hour:"小時", month:"個月", deg:"°C", pct:"%",
@@ -565,7 +577,7 @@ const STR = {
     aboutText:"City 120 — халқы 1,2 миллионнан асатын әлемнің ірі қалаларының қоршаған ортасын оңай білуге көмектесетін қызмет.",
     close:"Жабу", editMd:"Markdown өңдеу", download:"Markdown жүктеп алу", upload:"Markdown жүктеу",
     resetView:"Көріністі қалпына келтіру", hint:"Қала ақпаратын ашу үшін түйреуішті басыңыз · Сүйреп жылжыту, екі саусақпен немесе дөңгелекпен үлкейту",
-    totalScore:"Жалпы балл / 10", basicInfo:"Негізгі ақпарат", scores:"Бағалар",
+    totalScore:"Жалпы балл / 10", basicInfo:"Негізгі ақпарат", metroArea:"Метрополия аумағы", scores:"Бағалар",
     editMdTitle:"Қала ақпаратының Markdown файлы", apply:"Қолдану",
     country:"Ел", temp:"Жылдық орташа температура", hum:"Жылдық орташа ылғалдылық", sun:"Жылдық күн сәулесі",
     pop:"Халық саны (метрополия)", metroStations:"Метро және трамвай станциялары", foreignTotal:"Шетелдік тұрғындар (ел бойынша)", foreignTop:"Ең үлкен шетелдік азаматтық",     foreignTop5:"Үздік 5 шетелдік азаматтық", internet:"Күнделікті интернет қолдану уақыты", infant:"Нәресте өлімі", fertility:"Жалпы туу коэффициенті", station:" станция", searchPlaceholder:"Қала іздеу", searchNoResult:"Нәтиже жоқ", hdi:"Елдің HDI көрсеткіші", pisa:"PISA балы", epi:"EF EPI (ағылшын тілі)", fitw:"Freedom in the World", goc:"Global Organized Crime Index", vat:"VAT",
@@ -574,9 +586,10 @@ const STR = {
     tempOver36:"Температура 36°C-тан жоғары айлар саны", tempUnder0:"Температура 0°C-тан төмен айлар саны",
     sTemp:"Температура балы", sHum:"Ылғалдылық балы", sSun:"Күн сәулесі балы",
     sPrecip:"Экстремалды жауын-шашын айларының балы", sHumM:"Экстремалды ылғалдылық айларының балы", sTempM:"Экстремалды температура айларының балы",
-    sHdi:"HDI балы", sPisa:"PISA балы", sEpi:"EF EPI балы", sFitw:"Freedom in the World балы", sGoc:"Global Organized Crime Index балы", sVat:"VAT балы", sInfant:"Нәресте өлімінің балы", sFert:"Туу коэффициентінің балы",
-    burgerKing:"Burger King мейрамханалары", papaJohns:"Papa Johns мейрамханалары", sBurger:"Burger King балы", sPapa:"Papa Johns балы",
-    monthsNote:"әр көрсеткіш 10 балдан басталады. Температура үшін бастапқы мән 23°C, ылғалдылық үшін 55%; әр 0,5°C немесе 1% ауытқу үшін 0,2 балл алынады. Күн сәулесі үшін бастапқы мән 2100 сағат; әр 100 сағат айырмашылық үшін 0,4 балл алынады. Экстремалды ай әр ай сайын 1 балл алып тастайды. Елдің HDI көрсеткішінің бастапқы мәні 0,90: әр 0,05 төмен болған сайын 1 балл алынады, 0,90-нан жоғары мән 1 балл қосады. PISA үшін бастапқы мән 480, EF EPI үшін 580, Freedom in the World үшін 70 балл; әр 10 PISA балы, 20 EF EPI балы немесе 5 Freedom in the World балы үшін 0,2 балл қосылады немесе алынады. Global Organized Crime Index үшін бастапқы мән 3,75 балл: әр 0,5 балл жоғары болған сайын 0,2 балл алынады, әр 0,5 балл төмен болған сайын 0,2 балл қосылады. VAT үшін бастапқы мән 10%: әр 1% жоғары болған сайын 0,4 балл алынады, әр 1% төмен болған сайын 0,4 балл қосылады. Барлық баллдар 0-ден төмен түспейді. Нәресте өлімі үшін бастапқы мән 4,5: әр 0,5 жоғары болған сайын 0,2 балл алынады, әр 0,5 төмен болған сайын 0,2 балл қосылады. Жалпы туу коэффициенті үшін бастапқы мән 2,00: әр 0,8 жоғары болған сайын 0,2 балл қосылады, әр 0,8 төмен болған сайын 0,2 балл алынады. Burger King үшін бастапқы мән 50 мейрамхана: әр 50 артық болған сайын 0,1 балл қосылады, ал әр 40 кем болған сайын 0,1 балл алынады. Papa Johns үшін бастапқы мән 25 мейрамхана: әр 25 артық болған сайын 0,1 балл қосылады, ал әр 25 кем болған сайын 0,1 балл алынады. Жалпы балл — он алты көрсеткіштің орташа мәні.",
+    sHdi:"HDI балы", sPisa:"PISA балы", sEpi:"EF EPI балы", sFitw:"Freedom in the World балы", sGoc:"Global Organized Crime Index балы", sVat:"VAT балы", sInfant:"Нәресте өлімінің балы", sFert:"Туу коэффициентінің балы", gun:"100 000 тұрғынға шаққанда атыс қаруымен кісі өлтіру деңгейі", poverty:"Аса кедейлік деңгейі (World Data Lab)", sGun:"Атыс қаруымен кісі өлтіру балы", sPov:"Аса кедейлік балы",
+    burgerKing:"Burger King мейрамханалары", papaJohns:"Papa Johns мейрамханалары", sBurger:"Burger King мейрамхана саны бонусы", sPapa:"Papa Johns мейрамхана саны бонусы", sMetro:"Метро станциялары саны бонусы",
+    netGoogle:"Интернет бостандығы — Google", netReddit:"Интернет бостандығы — Reddit", netX:"Интернет бостандығы — X (Twitter)", netTelegram:"Интернет бостандығы — Telegram", netClaude:"Интернет бостандығы — Claude", netOk:"Қолжетімді", netBlocked:"Қолжетімсіз",
+    monthsNote:"әр көрсеткіш 10 балдан басталады. Температура үшін бастапқы мән 23°C, ылғалдылық үшін 55%; әр 0,5°C немесе 1% ауытқу үшін 0,2 балл алынады. Күн сәулесі үшін бастапқы мән 2100 сағат; әр 100 сағат айырмашылық үшін 0,4 балл алынады. Жауын-шашын немесе температура бойынша экстремалды ай әр ай сайын 1,2 балл, ал ылғалдылық бойынша экстремалды ай 2 балл алып тастайды. Елдің HDI көрсеткішінің бастапқы мәні 0,90: әр 0,05 төмен болған сайын 1 балл алынады, 0,90-нан жоғары мән 1 балл қосады. PISA үшін бастапқы мән 480, EF EPI үшін 580, Freedom in the World үшін 70 балл; әр 10 PISA балы немесе 12 EF EPI балы үшін 0,2 балл, ал әр 5 Freedom in the World балы үшін 0,4 балл қосылады немесе алынады. Global Organized Crime Index үшін бастапқы мән 3,75 балл: әр 0,5 балл жоғары болған сайын 0,4 балл алынады, әр 0,5 балл төмен болған сайын 0,4 балл қосылады. VAT үшін бастапқы мән 10%: әр 1% жоғары болған сайын 0,4 балл алынады, әр 1% төмен болған сайын 0,4 балл қосылады. Барлық баллдар 0-ден төмен түспейді. Нәресте өлімі үшін бастапқы мән 4,5: әр 0,5 жоғары болған сайын 0,2 балл алынады, әр 0,5 төмен болған сайын 0,2 балл қосылады. Жалпы туу коэффициенті үшін бастапқы мән 2,00: әр 0,4 жоғары болған сайын 0,4 балл қосылады, әр 0,4 төмен болған сайын 0,4 балл алынады. Атыс қаруымен кісі өлтіру үшін бастапқы мән 0,0: әр 0,4 жоғары болған сайын 0,2 балл алынады. Аса кедейлік үшін бастапқы мән 0%: әр 0,5% жоғары болған сайын 0,2 балл алынады. Burger King пен Papa Johns — қосымша балл көрсеткіштері. 0 мейрамхана болса, қосымша балл жоқ; 1-ден 12-ге дейін 0,04 балл, 13-тен 24-ке дейін 0,08 балл, 25 және одан көп болса 0,12 балл қосылады. Қосымша балл 0,12 баллдан аспайды. Интернет бостандығы бес тармақтан тұрады: Google, Reddit, X (Twitter), Telegram және Claude. Қолжетімді болса, балл өзгермейді. Қолжетімсіз болса, әр тармақ үшін 0,04 балл алынады. Метро станциялары — қосымша балл көрсеткіші. 0 станция болса, қосымша балл жоқ; 1-ден 48-ге дейін 0,04 балл, 49-дан 60-қа дейін 0,08 балл, 61 және одан көп болса 0,12 балл қосылады. Жалпы балл — он алты көрсеткіштің орташа мәніне Burger King, Papa Johns және метро станцияларының қосымша балдарын қосып, қолжетімсіз әрбір интернет бостандығы тармағы үшін 0,04 балл алып тастағандағы мән.",
     mdHint:"Пішімі: қала атауы '#' белгісінен кейін жазылады, төменде 'өріс: мән' жолдары болады. Өлшем бірліктері міндетті емес (мысалы, 18,3°C, 46%, 2940 сағат, 125 млн). PISA балы мен EF EPI балы да дәл осылай жазылады.\nЕндік, бойлық және уақыт белдеуі (мысалы, Asia/Seoul) міндетті емес. Олар болмаса, картада тек белгілі қалалар ғана көрсетіледі.",
     parseFail:"Қала ақпараты табылмады. Пішімді тексеріңіз.",
     man:" млн адам", hour:" сағат", month:" ай", deg:"°C", pct:"%",
@@ -587,7 +600,7 @@ const STR = {
     aboutText:"City 120 es un servicio que te ayuda a conocer fácilmente el entorno de las principales ciudades del mundo con más de 1,2 millones de habitantes.",
     close:"Cerrar", editMd:"Editar Markdown", download:"Descargar Markdown", upload:"Subir Markdown",
     resetView:"Restablecer vista", hint:"Haz clic en una chincheta para abrir la información de la ciudad · Arrastra para moverte, pellizca o usa la rueda para ampliar",
-    totalScore:"Puntuación total / 10", basicInfo:"Información básica", scores:"Puntuaciones",
+    totalScore:"Puntuación total / 10", basicInfo:"Información básica", metroArea:"Área metropolitana", scores:"Puntuaciones",
     editMdTitle:"Markdown de información de la ciudad", apply:"Aplicar",
     country:"País", temp:"Temperatura media anual", hum:"Humedad media anual", sun:"Horas de sol al año",
     pop:"Población (área metropolitana)", metroStations:"Estaciones de metro y tranvía", foreignTotal:"Residentes extranjeros (país)", foreignTop:"Mayor nacionalidad extranjera",     foreignTop5:"5 principales nacionalidades extranjeras", internet:"Uso diario medio de internet", infant:"Mortalidad infantil", fertility:"Tasa de fecundidad total", station:" estaciones", searchPlaceholder:"Buscar ciudades", searchNoResult:"Sin resultados", hdi:"IDH del país", pisa:"Puntuación PISA", epi:"EF EPI (nivel de inglés)", fitw:"Freedom in the World", goc:"Global Organized Crime Index", vat:"VAT",
@@ -596,9 +609,10 @@ const STR = {
     tempOver36:"Meses por encima de 36 °C", tempUnder0:"Meses por debajo de 0 °C",
     sTemp:"Puntuación de temperatura", sHum:"Puntuación de humedad", sSun:"Puntuación de sol",
     sPrecip:"Puntuación de meses extremos de lluvia", sHumM:"Puntuación de meses extremos de humedad", sTempM:"Puntuación de meses extremos de temperatura",
-    sHdi:"Puntuación del IDH", sPisa:"Puntuación PISA", sEpi:"Puntuación EF EPI", sFitw:"Puntuación Freedom in the World", sGoc:"Puntuación Global Organized Crime Index", sVat:"Puntuación VAT", sInfant:"Puntuación de mortalidad infantil", sFert:"Puntuación de fecundidad",
-    burgerKing:"Restaurantes Burger King", papaJohns:"Restaurantes Papa Johns", sBurger:"Puntuación Burger King", sPapa:"Puntuación Papa Johns",
-    monthsNote:"Cada puntuación empieza en 10 puntos. La temperatura de referencia es 23 °C y la humedad de referencia es el 55 %; cada desviación de 0,5 °C o del 1 % resta 0,2 puntos. El sol usa 2100 horas como referencia; cada diferencia de 100 horas resta 0,4 puntos. Cada mes extremo resta 1 punto. El IDH del país usa 0,90 como referencia: cada 0,05 por debajo resta 1 punto y un valor superior a 0,90 suma 1 punto. PISA, EF EPI y Freedom in the World usan 480, 580 y 70 puntos como referencia; cada 10 puntos de PISA, 20 de EF EPI o 5 de Freedom in the World suma o resta 0,2 puntos. El Global Organized Crime Index usa 3,75 puntos como referencia; cada 0,5 puntos por encima resta 0,2 puntos y cada 0,5 por debajo suma 0,2 puntos. El VAT usa el 10 % como referencia; cada 1 % por encima resta 0,4 puntos y cada 1 % por debajo suma 0,4 puntos. Todas las puntuaciones nunca bajan de 0. La mortalidad infantil usa 4,5 como referencia; cada 0,5 por encima resta 0,2 puntos y cada 0,5 por debajo suma 0,2 puntos. La tasa de fecundidad total usa 2,00 como referencia; cada 0,8 por encima suma 0,2 puntos y cada 0,8 por debajo resta 0,2 puntos. Burger King usa 50 restaurantes como referencia: cada 50 por encima suma 0,1 puntos y cada 40 por debajo resta 0,1 puntos. Papa Johns usa 25 restaurantes como referencia: cada 25 por encima suma 0,1 puntos y cada 25 por debajo resta 0,1 puntos. La puntuación total es la media de las dieciséis puntuaciones.",
+    sHdi:"Puntuación del IDH", sPisa:"Puntuación PISA", sEpi:"Puntuación EF EPI", sFitw:"Puntuación Freedom in the World", sGoc:"Puntuación Global Organized Crime Index", sVat:"Puntuación VAT", sInfant:"Puntuación de mortalidad infantil", sFert:"Puntuación de fecundidad", gun:"Tasa de homicidios con armas de fuego por cada 100 000 habitantes", poverty:"Tasa de pobreza extrema (World Data Lab)", sGun:"Puntuación de homicidios con armas de fuego", sPov:"Puntuación de pobreza extrema",
+    burgerKing:"Restaurantes Burger King", papaJohns:"Restaurantes Papa Johns", sBurger:"Bonificación Burger King", sPapa:"Bonificación Papa Johns", sMetro:"Bonificación por estaciones de metro",
+    netGoogle:"Libertad de Internet - Google", netReddit:"Libertad de Internet - Reddit", netX:"Libertad de Internet - X (Twitter)", netTelegram:"Libertad de Internet - Telegram", netClaude:"Libertad de Internet - Claude", netOk:"Accesible", netBlocked:"No accesible",
+    monthsNote:"Cada puntuación empieza en 10 puntos. La temperatura de referencia es 23 °C y la humedad de referencia es el 55 %; cada desviación de 0,5 °C o del 1 % resta 0,2 puntos. El sol usa 2100 horas como referencia; cada diferencia de 100 horas resta 0,4 puntos. Cada mes extremo de lluvia o temperatura resta 1,2 puntos, y cada mes extremo de humedad resta 2 puntos. El IDH del país usa 0,90 como referencia: cada 0,05 por debajo resta 1 punto y un valor superior a 0,90 suma 1 punto. PISA, EF EPI y Freedom in the World usan 480, 580 y 70 puntos como referencia; cada 10 puntos de PISA o 12 de EF EPI suma o resta 0,2 puntos, y cada 5 de Freedom in the World suma o resta 0,4 puntos. El Global Organized Crime Index usa 3,75 puntos como referencia; cada 0,5 puntos por encima resta 0,4 puntos y cada 0,5 por debajo suma 0,4 puntos. El VAT usa el 10 % como referencia; cada 1 % por encima resta 0,4 puntos y cada 1 % por debajo suma 0,4 puntos. Todas las puntuaciones nunca bajan de 0. La mortalidad infantil usa 4,5 como referencia; cada 0,5 por encima resta 0,2 puntos y cada 0,5 por debajo suma 0,2 puntos. La tasa de fecundidad total usa 2,00 como referencia; cada 0,4 por encima suma 0,4 puntos y cada 0,4 por debajo resta 0,4 puntos. Los homicidios con armas de fuego usan 0,0 como referencia; cada 0,4 por encima resta 0,2 puntos. La pobreza extrema usa el 0 % como referencia; cada 0,5 % por encima resta 0,2 puntos. Burger King y Papa Johns son elementos de bonificación. Con 0 restaurantes no hay bonificación; de 1 a 12 restaurantes suman 0,04 puntos, de 13 a 24 suman 0,08 puntos y 25 o más suman 0,12 puntos. La bonificación no supera 0,12 puntos. La libertad de Internet tiene cinco elementos: Google, Reddit, X (Twitter), Telegram y Claude. Si un servicio es accesible, la puntuación no cambia. Si no es accesible, se restan 0,04 puntos por cada elemento. Las estaciones de metro son un elemento de bonificación. Con 0 estaciones no hay bonificación; de 1 a 48 estaciones suman 0,04 puntos, de 49 a 60 suman 0,08 puntos y 61 o más suman 0,12 puntos. La puntuación total es la media de las dieciséis puntuaciones más las bonificaciones de Burger King, Papa Johns y estaciones de metro, menos 0,04 puntos por cada elemento de libertad de Internet no accesible.",
     mdHint:"Formato: el nombre de la ciudad después de '#', y debajo líneas 'campo: valor'. Las unidades son opcionales (p. ej., 18,3 °C, 46 %, 2940 horas, 125 millones). Las puntuaciones PISA y EF EPI usan el mismo formato.\nLa latitud, la longitud y la zona horaria (p. ej., Asia/Seoul) son opcionales. Sin ellas, solo aparecen en el mapa las ciudades conocidas.",
     parseFail:"No se encontró información de la ciudad. Revisa el formato.",
     man:" millones", hour:" horas", month:" meses", deg:"°C", pct:"%",
@@ -618,12 +632,19 @@ const NAMES = {
   "방콕":{ko:"방콕", en:"Bangkok", th:"กรุงเทพฯ", ja:"バンコク", ru:"Бангкок", pl:"Bangkok", fr:"Bangkok", "zh-CN":"曼谷", "zh-TW":"曼谷", yue:"曼谷", kk:"Бангкок", es:"Bangkok"},
   "인천":{ko:"인천", en:"Incheon", th:"อินชอน", ja:"仁川", ru:"Инчхон", pl:"Inczon", fr:"Incheon", "zh-CN":"仁川", "zh-TW":"仁川", yue:"仁川", kk:"Инчхон", es:"Incheon"},
   "수원":{ko:"수원", en:"Suwon", th:"ซูวอน", ja:"水原", ru:"Сувон", pl:"Suwon", fr:"Suwon", "zh-CN":"水原", "zh-TW":"水原", yue:"水原", kk:"Сувон", es:"Suwon"},
-  "대구":{ko:"대구", en:"Daegu", th:"แดกู", ja:"大邱", ru:"Тэгу", pl:"Daegu", fr:"Daegu", "zh-CN":"大邱", "zh-TW":"大邱", yue:"大邱", kk:"Дэгу", es:"Daegu"}
+  "대구":{ko:"대구", en:"Daegu", th:"แดกู", ja:"大邱", ru:"Тэгу", pl:"Daegu", fr:"Daegu", "zh-CN":"大邱", "zh-TW":"大邱", yue:"大邱", kk:"Дэгу", es:"Daegu"},
+  "용인":{ko:"용인", en:"Yongin", th:"ยงอิน", ja:"龍仁", ru:"Ёнин", pl:"Yongin", fr:"Yongin", "zh-CN":"龙仁", "zh-TW":"龍仁", yue:"龍仁", kk:"Ёнин", es:"Yongin"},
+  "대전":{ko:"대전", en:"Daejeon", th:"แดจอน", ja:"大田", ru:"Тэджон", pl:"Taejon", fr:"Daejeon", "zh-CN":"大田", "zh-TW":"大田", yue:"大田", kk:"Тэджон", es:"Daejeon"},
+  "천안":{ko:"천안", en:"Cheonan", th:"ชอนัน", ja:"天安", ru:"Чхонан", pl:"Cheonan", fr:"Cheonan", "zh-CN":"天安", "zh-TW":"天安", yue:"天安", kk:"Чхонан", es:"Cheonan"},
+  "부산":{ko:"부산", en:"Busan", th:"ปูซาน", ja:"釜山", ru:"Пусан", pl:"Pusan", fr:"Busan", "zh-CN":"釜山", "zh-TW":"釜山", yue:"釜山", kk:"Пусан", es:"Busan"},
+  "도쿄":{ko:"도쿄", en:"Tokyo", th:"โตเกียว", ja:"東京", ru:"Токио", pl:"Tokio", fr:"Tokyo", "zh-CN":"东京", "zh-TW":"東京", yue:"東京", kk:"Токио", es:"Tokio"},
+  "나고야":{ko:"나고야", en:"Nagoya", th:"นาโกย่า", ja:"名古屋", ru:"Нагоя", pl:"Nagoja", fr:"Nagoya", "zh-CN":"名古屋", "zh-TW":"名古屋", yue:"名古屋", kk:"Нагоя", es:"Nagoya"}
 };
 const COUNTRIES = {
   "이스라엘":{ko:"이스라엘", en:"Israel", th:"อิสราเอล", ja:"イスラエル", ru:"Израиль", pl:"Izrael", fr:"Israël", "zh-CN":"以色列", "zh-TW":"以色列", yue:"以色列", kk:"Израиль", es:"Israel"},
   "대한민국":{ko:"대한민국", en:"South Korea", th:"เกาหลีใต้", ja:"韓国", ru:"Южная Корея", pl:"Korea Południowa", fr:"Corée du Sud", "zh-CN":"韩国", "zh-TW":"韓國", yue:"韓國", kk:"Оңтүстік Корея", es:"Corea del Sur"},
-  "태국":{ko:"태국", en:"Thailand", th:"ประเทศไทย", ja:"タイ", ru:"Таиланд", pl:"Tajlandia", fr:"Thaïlande", "zh-CN":"泰国", "zh-TW":"泰國", yue:"泰國", kk:"Тайланд", es:"Tailandia"}
+  "태국":{ko:"태국", en:"Thailand", th:"ประเทศไทย", ja:"タイ", ru:"Таиланд", pl:"Tajlandia", fr:"Thaïlande", "zh-CN":"泰国", "zh-TW":"泰國", yue:"泰國", kk:"Тайланд", es:"Tailandia"},
+  "일본":{ko:"일본", en:"Japan", th:"ญี่ปุ่น", ja:"日本", ru:"Япония", pl:"Japonia", fr:"Japon", "zh-CN":"日本", "zh-TW":"日本", yue:"日本", kk:"Жапония", es:"Japón"}
 };
 /* Foreign nationalities shown after the population. Keys are canonical
    Korean names, so a markdown file stays readable in every language. */
@@ -640,12 +661,15 @@ const NATIONALS = {
   "일본":{ko:"일본", en:"Japan", th:"ญี่ปุ่น", ja:"日本", ru:"Япония", pl:"Japonia", fr:"Japon", "zh-CN":"日本", "zh-TW":"日本", yue:"日本", kk:"Жапония", es:"Japón"},
   "인도":{ko:"인도", en:"India", th:"อินเดีย", ja:"インド", ru:"Индия", pl:"Indie", fr:"Inde", "zh-CN":"印度", "zh-TW":"印度", yue:"印度", kk:"Үндістан", es:"India"},
   "스리랑카":{ko:"스리랑카", en:"Sri Lanka", th:"ศรีลังกา", ja:"スリランカ", ru:"Шри-Ланка", pl:"Sri Lanka", fr:"Sri Lanka", "zh-CN":"斯里兰卡", "zh-TW":"斯里蘭卡", yue:"斯里蘭卡", kk:"Шри-Ланка", es:"Sri Lanka"},
-  "필리핀":{ko:"필리핀", en:"Philippines", th:"ฟิลิปปินส์", ja:"フィリピン", ru:"Филиппины", pl:"Filipiny", fr:"Philippines", "zh-CN":"菲律宾", "zh-TW":"菲律賓", yue:"菲律賓", kk:"Филиппин", es:"Filipinas"}
+  "필리핀":{ko:"필리핀", en:"Philippines", th:"ฟิลิปปินส์", ja:"フィリピン", ru:"Филиппины", pl:"Filipiny", fr:"Philippines", "zh-CN":"菲律宾", "zh-TW":"菲律賓", yue:"菲律賓", kk:"Филиппин", es:"Filipinas"},
+  "한국":{ko:"한국", en:"South Korea", th:"เกาหลีใต้", ja:"韓国", ru:"Южная Корея", pl:"Korea Południowa", fr:"Corée du Sud", "zh-CN":"韩国", "zh-TW":"韓國", yue:"韓國", kk:"Оңтүстік Корея", es:"Corea del Sur"},
+  "네팔":{ko:"네팔", en:"Nepal", th:"เนปาล", ja:"ネパール", ru:"Непал", pl:"Nepal", fr:"Népal", "zh-CN":"尼泊尔", "zh-TW":"尼泊爾", yue:"尼泊爾", kk:"Непал", es:"Nepal"}
 };
 const COUNTRY_DATA = {
-  "이스라엘":{pisa:437, epi:526, fitw:73, goc:5.07, vat:18, internet:7.0, infant:2.7, fertility:2.73},
-  "대한민국":{pisa:516, epi:515, fitw:83, goc:4.42, vat:10, internet:5.1, infant:2.3, fertility:0.76},
-  "태국":{pisa:410, epi:406, fitw:33, goc:6.37, vat:7, internet:7.5, infant:7.7, fertility:1.19}
+  "이스라엘":{pisa:437, epi:526, fitw:73, goc:5.07, vat:18, internet:7.0, infant:2.7, fertility:2.73, gun:2.3, poverty:0.6},
+  "대한민국":{pisa:516, epi:515, fitw:83, goc:4.42, vat:10, internet:5.1, infant:2.3, fertility:0.76, gun:0.0, poverty:0.3},
+  "태국":{pisa:410, epi:406, fitw:33, goc:6.37, vat:7, internet:7.5, infant:7.7, fertility:1.19, gun:1.4, poverty:0.6},
+  "일본":{pisa:522, epi:450, fitw:96, goc:4.25, vat:10, internet:4.0, infant:1.8, fertility:1.23, gun:0.0, poverty:0.4}
 };
 function dispName(c){ const e=NAMES[c.name]; return (e && (e[lang]||e.en)) || c.name; }
 function dispCountry(c){ const e=COUNTRIES[c.country]; return (e && (e[lang]||e.en)) || c.country || ""; }
@@ -653,7 +677,7 @@ function dispNationality(n){ const e=NATIONALS[n]; return (e && (e[lang]||e.en))
 /* Flags are display only: markdown keeps the plain text names, and the
    panel turns a name into an emoji flag, one space, then the name. */
 const FLAGS = {
-  "이스라엘":"🇮🇱", "대한민국":"🇰🇷", "태국":"🇹🇭",
+  "이스라엘":"🇮🇱", "대한민국":"🇰🇷", "한국":"🇰🇷", "태국":"🇹🇭", "네팔":"🇳🇵",
   "중국":"🇨🇳", "베트남":"🇻🇳", "미국":"🇺🇸", "우즈베키스탄":"🇺🇿",
   "미얀마":"🇲🇲", "캄보디아":"🇰🇭", "라오스":"🇱🇦", "영국":"🇬🇧",
   "일본":"🇯🇵", "인도":"🇮🇳", "스리랑카":"🇱🇰", "필리핀":"🇵🇭"
@@ -676,40 +700,84 @@ function canonicalName(name, table){
   return name;
 }
 const DEFAULT_CITIES = [
-  {name:"예루살렘", country:"이스라엘", temp:18.3, hum:46, sun:2940, pop:125, hdi:0.912, pisa:437, epi:526, fitw:73, goc:5.07, vat:18,
+  {name:"예루살렘", country:"이스라엘", temp:18.3, hum:46, sun:2940, pop:128, hdi:0.912, pisa:437, epi:526, fitw:73, goc:5.07, vat:18,
    precipOver360:0, humOver72:0, precipUnder24:7, humUnder24:0, tempOver36:0, tempUnder0:0,
    burgerKing:0, papaJohns:2,
+   metroArea:"예루살렘 + 베들레헴 + 베이타르 일리트",
    metro:59, foreigners:28, foreignTop:"태국", foreignTopN:5, foreignTop5:["태국","인도","중국","스리랑카","필리핀"],
    lat:31.7683, lon:35.2137, tz:"Asia/Jerusalem"},
-  {name:"서울", country:"대한민국", temp:12.8, hum:61, sun:2143, pop:2603, hdi:0.948, pisa:516, epi:515, fitw:83, goc:4.42, vat:10,
+  {name:"서울", country:"대한민국", temp:12.8, hum:61, sun:2143, pop:1359, hdi:0.948, pisa:516, epi:515, fitw:83, goc:4.42, vat:10,
    precipOver360:1, humOver72:2, precipUnder24:2, humUnder24:0, tempOver36:0, tempUnder0:1,
-   burgerKing:178, papaJohns:112,
+   burgerKing:166, papaJohns:112,
+   metroArea:"서울 + 김포 + 부천 + 안양 + 광명 + 과천 + 성남 + 하남 + 구리 + 남양주",
    metro:535, foreigners:298, foreignTop:"중국", foreignTopN:98, foreignTop5:["중국","베트남","미국","태국","우즈베키스탄"],
    lat:37.5665, lon:126.978, tz:"Asia/Seoul"},
-  {name:"방콕", country:"태국", temp:28.9, hum:73, sun:2212, pop:1740, hdi:0.796, pisa:410, epi:406, fitw:33, goc:6.37, vat:7,
+  {name:"방콕", country:"태국", temp:28.9, hum:73, sun:2212, pop:1334, hdi:0.796, pisa:410, epi:406, fitw:33, goc:6.37, vat:7,
    precipOver360:0, humOver72:7, precipUnder24:3, humUnder24:0, tempOver36:0, tempUnder0:0,
    burgerKing:52, papaJohns:0,
+   metroArea:"방콕 + 논타부리 + 빠툼타니 + 사뭇쁘라깐",
    metro:194, foreigners:417, foreignTop:"미얀마", foreignTopN:98, foreignTop5:["미얀마","캄보디아","라오스","영국","일본"],
    lat:13.7563, lon:100.5018, tz:"Asia/Bangkok"},
-  {name:"인천", country:"대한민국", temp:12.5, hum:68, sun:2227, pop:301, hdi:0.948, pisa:516, epi:515, fitw:83, goc:4.42, vat:10,
+  {name:"인천", country:"대한민국", temp:12.5, hum:68, sun:2227, pop:359, hdi:0.948, pisa:516, epi:515, fitw:83, goc:4.42, vat:10,
    precipOver360:0, humOver72:4, precipUnder24:2, humUnder24:0, tempOver36:0, tempUnder0:1,
-   burgerKing:36, papaJohns:21,
+   burgerKing:43, papaJohns:24,
+   metroArea:"인천 + 시흥",
    metro:71, foreigners:298, foreignTop:"중국", foreignTopN:98, foreignTop5:["중국","베트남","미국","태국","우즈베키스탄"],
    lat:37.4833, lon:126.6333, tz:"Asia/Seoul"},
-  {name:"수원", country:"대한민국", temp:12.5, hum:68, sun:2227, pop:123, hdi:0.948, pisa:516, epi:515, fitw:83, goc:4.42, vat:10,
+  {name:"수원", country:"대한민국", temp:12.5, hum:68, sun:2227, pop:251, hdi:0.948, pisa:516, epi:515, fitw:83, goc:4.42, vat:10,
    precipOver360:1, humOver72:3, precipUnder24:1, humUnder24:0, tempOver36:0, tempUnder0:1,
-   burgerKing:62, papaJohns:31,
-   metro:68, foreigners:298, foreignTop:"중국", foreignTopN:98, foreignTop5:["중국","베트남","미국","태국","우즈베키스탄"],
+   burgerKing:32, papaJohns:14,
+   metroArea:"수원 + 오산 + 화성",
+   metro:36, foreigners:298, foreignTop:"중국", foreignTopN:98, foreignTop5:["중국","베트남","미국","태국","우즈베키스탄"],
    lat:37.2666, lon:127.0166, tz:"Asia/Seoul"},
-  {name:"대구", country:"대한민국", temp:14.5, hum:59, sun:2275, pop:346, hdi:0.948, pisa:516, epi:515, fitw:83, goc:4.42, vat:10,
+  {name:"대구", country:"대한민국", temp:14.5, hum:59, sun:2275, pop:280, hdi:0.948, pisa:516, epi:515, fitw:83, goc:4.42, vat:10,
    precipOver360:0, humOver72:1, precipUnder24:2, humUnder24:0, tempOver36:0, tempUnder0:0,
-   burgerKing:32, papaJohns:8,
-   metro:97, foreigners:298, foreignTop:"중국", foreignTopN:98, foreignTop5:["중국","베트남","미국","태국","우즈베키스탄"],
-   lat:35.8716, lon:128.6016, tz:"Asia/Seoul"}
+   burgerKing:34, papaJohns:8,
+   metroArea:"대구 + 경산 + 영천 + 칠곡",
+   metro:99, foreigners:298, foreignTop:"중국", foreignTopN:98, foreignTop5:["중국","베트남","미국","태국","우즈베키스탄"],
+   lat:35.8716, lon:128.6016, tz:"Asia/Seoul"},
+  {name:"용인", country:"대한민국", temp:11.6, hum:66, sun:2196, pop:151, hdi:0.948, pisa:516, epi:515, fitw:83, goc:4.42, vat:10,
+   precipOver360:1, humOver72:3, precipUnder24:2, humUnder24:0, tempOver36:0, tempUnder0:3,
+   burgerKing:11, papaJohns:7,
+   metroArea:"용인 + 이천 + 안성",
+   metro:18, foreigners:298, foreignTop:"중국", foreignTopN:98, foreignTop5:["중국","베트남","미국","태국","우즈베키스탄"],
+   lat:37.2411, lon:127.1776, tz:"Asia/Seoul"},
+  {name:"대전", country:"대한민국", temp:13.1, hum:67, sun:2253, pop:184, hdi:0.948, pisa:516, epi:515, fitw:83, goc:4.42, vat:10,
+   precipOver360:0, humOver72:3, precipUnder24:0, humUnder24:0, tempOver36:0, tempUnder0:1,
+   burgerKing:23, papaJohns:11,
+   metroArea:"대전 + 세종",
+   metro:22, foreigners:298, foreignTop:"중국", foreignTopN:98, foreignTop5:["중국","베트남","미국","태국","우즈베키스탄"],
+   lat:36.3504, lon:127.3845, tz:"Asia/Seoul"},
+  {name:"천안", country:"대한민국", temp:12.0, hum:68, sun:2271, pop:165, hdi:0.948, pisa:516, epi:515, fitw:83, goc:4.42, vat:10,
+   precipOver360:0, humOver72:3, precipUnder24:1, humUnder24:0, tempOver36:0, tempUnder0:2,
+   burgerKing:20, papaJohns:7,
+   metroArea:"천안 + 아산 + 평택",
+   metro:14, foreigners:298, foreignTop:"중국", foreignTopN:98, foreignTop5:["중국","베트남","미국","태국","우즈베키스탄"],
+   lat:36.8151, lon:127.1139, tz:"Asia/Seoul"},
+  {name:"부산", country:"대한민국", temp:15.0, hum:63, sun:2374, pop:411, hdi:0.948, pisa:516, epi:515, fitw:83, goc:4.42, vat:10,
+   precipOver360:0, humOver72:4, precipUnder24:0, humUnder24:0, tempOver36:0, tempUnder0:0,
+   burgerKing:61, papaJohns:20,
+   metroArea:"부산 + 김해 + 양산",
+   metro:135, foreigners:298, foreignTop:"중국", foreignTopN:98, foreignTop5:["중국","베트남","미국","태국","우즈베키스탄"],
+   lat:35.1796, lon:129.0756, tz:"Asia/Seoul"},
+  {name:"도쿄", country:"일본", temp:15.8, hum:65, sun:1926, pop:1425, hdi:0.930, pisa:522, epi:450, fitw:96, goc:4.25, vat:10,
+   precipOver360:0, humOver72:4, precipUnder24:0, humUnder24:0, tempOver36:0, tempUnder0:0,
+   burgerKing:76, papaJohns:0,
+   metroArea:"도쿄도",
+   metro:312, foreigners:428, foreignTop:"중국", foreignTopN:94, foreignTop5:["중국","베트남","한국","필리핀","네팔"],
+   internet:4.0, infant:1.8, fertility:1.23,
+   lat:35.6762, lon:139.6503, tz:"Asia/Tokyo"},
+  {name:"나고야", country:"일본", temp:16.2, hum:66, sun:2141, pop:743, hdi:0.930, pisa:522, epi:450, fitw:96, goc:4.25, vat:10,
+   precipOver360:0, humOver72:1, precipUnder24:0, humUnder24:0, tempOver36:0, tempUnder0:0,
+   burgerKing:33, papaJohns:0,
+   metroArea:"나고야 + 아이치",
+   metro:101, foreigners:428, foreignTop:"중국", foreignTopN:94, foreignTop5:["중국","베트남","한국","필리핀","네팔"],
+   internet:4.0, infant:1.8, fertility:1.23,
+   lat:35.1815, lon:136.9066, tz:"Asia/Tokyo"}
 ];
 /* fallback coordinates (lat, lon, tz) for well-known cities when markdown has none */
 const KNOWN = {
-  "도쿄":[35.6762,139.6503,"Asia/Tokyo"], "오사카":[34.6937,135.5023,"Asia/Tokyo"],
+  "도쿄":[35.6762,139.6503,"Asia/Tokyo"], "나고야":[35.1815,136.9066,"Asia/Tokyo"], "오사카":[34.6937,135.5023,"Asia/Tokyo"],
   "런던":[51.5074,-0.1278,"Europe/London"], "파리":[48.8566,2.3522,"Europe/Paris"],
   "뉴욕":[40.7128,-74.006,"America/New_York"], "로스앤젤레스":[34.0522,-118.2437,"America/Los_Angeles"],
   "시카고":[41.8781,-87.6298,"America/Chicago"], "토론토":[43.6532,-79.3832,"America/Toronto"],
@@ -723,6 +791,7 @@ const KNOWN = {
   "로마":[41.9028,12.4964,"Europe/Rome"], "모스크바":[55.7558,37.6173,"Europe/Moscow"],
   "이스탄불":[41.0082,28.9784,"Europe/Istanbul"], "두바이":[25.276987,55.296249,"Asia/Dubai"],
   "부산":[35.1796,129.0756,"Asia/Seoul"], "인천":[37.4563,126.7052,"Asia/Seoul"], "수원":[37.2666,127.0166,"Asia/Seoul"],
+  "용인":[37.2411,127.1776,"Asia/Seoul"], "천안":[36.8151,127.1139,"Asia/Seoul"],
   "대구":[35.8714,128.6014,"Asia/Seoul"], "광주":[35.1595,126.8526,"Asia/Seoul"],
   "대전":[36.3504,127.3845,"Asia/Seoul"], "울산":[35.5384,129.3114,"Asia/Seoul"],
   "타이베이":[25.033,121.5654,"Asia/Taipei"], "하노이":[21.0278,105.8342,"Asia/Ho_Chi_Minh"],
@@ -731,7 +800,7 @@ const KNOWN = {
   "요하네스버그":[-26.2041,28.0473,"Africa/Johannesburg"], "부에노스아이레스":[-34.6037,-58.3816,"America/Argentina/Buenos_Aires"],
   "리마":[-12.0464,-77.0428,"America/Lima"], "산티아고":[-33.4489,-70.6693,"America/Santiago"]
 };
-const EN_KNOWN = {"도쿄":"Tokyo","오사카":"Osaka","런던":"London","파리":"Paris","뉴욕":"New York","로스앤젤레스":"Los Angeles","시카고":"Chicago","토론토":"Toronto","시드니":"Sydney","멜버른":"Melbourne","싱가포르":"Singapore","홍콩":"Hong Kong","베이징":"Beijing","상하이":"Shanghai","델리":"Delhi","뭄바이":"Mumbai","카이로":"Cairo","라고스":"Lagos","상파울루":"São Paulo","멕시코시티":"Mexico City","마드리드":"Madrid","베를린":"Berlin","로마":"Rome","모스크바":"Moscow","이스탄불":"Istanbul","두바이":"Dubai","부산":"Busan","인천":"Incheon","대구":"Daegu","광주":"Gwangju","대전":"Daejeon","울산":"Ulsan","타이베이":"Taipei","하노이":"Hanoi","자카르타":"Jakarta","마닐라":"Manila","쿠알라룸푸르":"Kuala Lumpur","나이로비":"Nairobi","요하네스버그":"Johannesburg","부에노스아이레스":"Buenos Aires","리마":"Lima","산티아고":"Santiago"};
+const EN_KNOWN = {"도쿄":"Tokyo","나고야":"Nagoya","오사카":"Osaka","런던":"London","파리":"Paris","뉴욕":"New York","로스앤젤레스":"Los Angeles","시카고":"Chicago","토론토":"Toronto","시드니":"Sydney","멜버른":"Melbourne","싱가포르":"Singapore","홍콩":"Hong Kong","베이징":"Beijing","상하이":"Shanghai","델리":"Delhi","뭄바이":"Mumbai","카이로":"Cairo","라고스":"Lagos","상파울루":"São Paulo","멕시코시티":"Mexico City","마드리드":"Madrid","베를린":"Berlin","로마":"Rome","모스크바":"Moscow","이스탄불":"Istanbul","두바이":"Dubai","부산":"Busan","인천":"Incheon","대구":"Daegu","광주":"Gwangju","대전":"Daejeon","울산":"Ulsan","용인":"Yongin","천안":"Cheonan","타이베이":"Taipei","하노이":"Hanoi","자카르타":"Jakarta","마닐라":"Manila","쿠알라룸푸르":"Kuala Lumpur","나이로비":"Nairobi","요하네스버그":"Johannesburg","부에노스아이레스":"Buenos Aires","리마":"Lima","산티아고":"Santiago"};
 for(const k in EN_KNOWN){ if(!NAMES[k]) NAMES[k] = {ko:k, en:EN_KNOWN[k]}; }
 let cities = loadCities();
 function loadCities(){
@@ -764,43 +833,63 @@ function saveCities(){
 /* ================= scoring =================
    Every score starts at 10 and never falls below 0.
    temperature: 23°C ref, −0.2 per 0.5°C away   humidity: 55% ref, −0.2 per 1% away
-   sunshine: 2100h ref, −0.4 per 100h away      extreme months: −1 per month (grouped)
+   sunshine: 2100h ref, −0.4 per 100h away      extreme months: precipitation & temperature −1.2 per month, humidity −2 per month
    national HDI: 0.90 ref, −1 per 0.05 below, +1 flat above 0.90
-   PISA: 480 ref, ±0.2 per 10 points            EF EPI: 580 ref, ±0.2 per 20 points
-   Freedom in the World: 70 ref, ±0.2 per 5 points
-   Global Organized Crime Index: 3.75 ref, −0.2 per 0.5 higher, +0.2 per 0.5 lower
+   PISA: 480 ref, ±0.2 per 10 points            EF EPI: 580 ref, ±0.2 per 12 points
+   Freedom in the World: 70 ref, ±0.4 per 5 points
+   Global Organized Crime Index: 3.75 ref, −0.4 per 0.5 higher, +0.4 per 0.5 lower
    VAT: 10% ref, −0.4 per 1% higher, +0.4 per 1% lower
    infant mortality: 4.5 ref, −0.2 per 0.5 higher, +0.2 per 0.5 lower
    fertility rate: 2.00 ref, +0.2 per 0.8 higher, −0.2 per 0.8 lower
-   Burger King: 50 ref, +0.1 per 50 higher, −0.1 per 40 lower
-   Papa Johns: 25 ref, +0.1 per 25 higher, −0.1 per 25 lower
-   total = average of the sixteen scores, capped at 10. */
+   firearm homicide per 100k: 0.0 ref, −0.2 per 0.4 higher
+   extreme poverty: 0% ref, −0.2 per 0.5% higher
+   Burger King / Papa Johns: bonus items; 0 stores = 0, 1–12 = +0.04, 13–24 = +0.08, 25+ = +0.12 (max 0.12 each)
+   metro stations: bonus item; 0 stations = 0, 1–24 = +0.04, 25–48 = +0.08, 49+ = +0.12
+   internet freedom: Google, Reddit, X (Twitter), Telegram, Claude; accessible = 0, not accessible = −0.04 each
+   total = average of the sixteen scores + Burger King bonus + Papa Johns bonus + metro station bonus − 0.04 per blocked internet freedom item. */
+const NET_SERVICES = ["google","reddit","x","telegram","claude"];
+const NET_LABEL = {google:"netGoogle", reddit:"netReddit", x:"netX", telegram:"netTelegram", claude:"netClaude"};
+const NET_FIELD = {netGoogle:"google", netReddit:"reddit", netX:"x", netTelegram:"telegram", netClaude:"claude"};
+function netBlockedOf(c){
+  const list = Array.isArray(c && c.netBlocked) ? c.netBlocked : [];
+  return NET_SERVICES.filter(k => list.indexOf(k) >= 0);
+}
 function scoreVal(x){ return Math.max(0, Math.round(x*1e6)/1e6); }
 function scoreCity(c){
   const sTemp  = scoreVal(10 - Math.abs(c.temp-23) * 0.4);    /* 0.5°C step = 0.2 */
   const sHum   = scoreVal(10 - Math.abs(c.hum-55)  * 0.2);    /* 1% step = 0.2 */
   const sSun   = scoreVal(10 - Math.abs(c.sun-2100) * 0.004); /* 100h step = 0.4 */
-  const sPrecip= scoreVal(10 - ((+c.precipOver360||0) + (+c.precipUnder24||0)));
-  const sHumM  = scoreVal(10 - ((+c.humOver72||0) + (+c.humUnder24||0)));
-  const sTempM = scoreVal(10 - ((+c.tempOver36||0) + (+c.tempUnder0||0)));
+  const sPrecip= scoreVal(10 - ((+c.precipOver360||0) + (+c.precipUnder24||0)) * 1.2);
+  const sHumM  = scoreVal(10 - ((+c.humOver72||0) + (+c.humUnder24||0)) * 2);
+  const sTempM = scoreVal(10 - ((+c.tempOver36||0) + (+c.tempUnder0||0)) * 1.2);
   const hdi = +c.hdi||0;
   const sHdi   = scoreVal(hdi > 0.90 ? 11 : 10 - (0.90-hdi)*20); /* 0.05 step = 1 */
   const sPisa  = scoreVal(10 + ((+c.pisa||0)-480) * 0.02);      /* 10 pts step = 0.2 */
-  const sEpi   = scoreVal(10 + ((+c.epi||0)-580)  * 0.01);      /* 20 pts step = 0.2 */
-  const sFitw  = scoreVal(10 + ((+c.fitw||0)-70)  * 0.04);      /* 5 pts step = 0.2 */
-  const sGoc   = scoreVal(10 + (3.75-(+c.goc||0))   * 0.4);       /* 0.5 step = 0.2, lower is better */
+  const sEpi   = scoreVal(10 + ((+c.epi||0)-580)  * (0.2/12));  /* 12 pts step = 0.2 */
+  const sFitw  = scoreVal(10 + ((+c.fitw||0)-70)  * 0.08);      /* 5 pts step = 0.4 */
+  const sGoc   = scoreVal(10 + (3.75-(+c.goc||0))   * 0.8);       /* 0.5 step = 0.4, lower is better */
   const sVat   = scoreVal(10 + (10-(+c.vat||0))     * 0.4);       /* 1% step = 0.4, lower is better */
   /* A missing value uses its reference, so it scores 10. */
   const infant = (c.infant==null || isNaN(c.infant)) ? 4.5 : +c.infant;
   const fert   = (c.fertility==null || isNaN(c.fertility)) ? 2.0 : +c.fertility;
   const sInfant= scoreVal(10 + (4.5-infant) * 0.4);               /* 0.5 step = 0.2, lower is better */
-  const sFert  = scoreVal(10 + (fert-2.0)   * 0.25);              /* 0.8 step = 0.2, higher is better */
-  const bk     = (c.burgerKing==null || isNaN(c.burgerKing)) ? 50 : +c.burgerKing;
-  const pj     = (c.papaJohns==null || isNaN(c.papaJohns)) ? 25 : +c.papaJohns;
-  const sBurger= scoreVal(bk >= 50 ? 10 + (bk-50) * 0.002 : 10 + (bk-50) * 0.0025); /* +0.1 per 50 higher, −0.1 per 40 lower */
-  const sPapa  = scoreVal(10 + (pj-25) * 0.1 / 25);              /* ±0.1 per 25 */
-  const total  = Math.min(10, scoreVal((sTemp+sHum+sSun+sPrecip+sHumM+sTempM+sHdi+sPisa+sEpi+sFitw+sGoc+sVat+sInfant+sFert+sBurger+sPapa)/16));
-  return {sTemp,sHum,sSun,sPrecip,sHumM,sTempM,sHdi,sPisa,sEpi,sFitw,sGoc,sVat,sInfant,sFert,sBurger,sPapa,total};
+  const sFert  = scoreVal(10 + (fert-2.0)   * 1);                 /* 0.4 step = 0.4, higher is better */
+  /* A missing gun/poverty value uses its reference (0), so it scores 10. */
+  const gun    = (c.gun==null || isNaN(c.gun)) ? 0 : +c.gun;
+  const pov    = (c.poverty==null || isNaN(c.poverty)) ? 0 : +c.poverty;
+  const sGun   = scoreVal(10 - gun * 0.5);                          /* 0.4 step = 0.2, lower is better */
+  const sPov   = scoreVal(10 - pov * 0.4);                          /* 0.5% step = 0.2, lower is better */
+  const bk     = (c.burgerKing==null || isNaN(c.burgerKing)) ? 0 : +c.burgerKing;
+  const pj     = (c.papaJohns==null || isNaN(c.papaJohns)) ? 0 : +c.papaJohns;
+  const storeBonus = n => n <= 0 ? 0 : n <= 12 ? 0.04 : n <= 24 ? 0.08 : 0.12; /* 0 stores: 0, 1–12: +0.04, 13–24: +0.08, 25+: +0.12 */
+  const sBurger= storeBonus(bk);
+  const sPapa  = storeBonus(pj);
+  const metro  = (c.metro==null || isNaN(c.metro)) ? 0 : +c.metro;
+  const metroBonus = n => n <= 0 ? 0 : n <= 48 ? 0.04 : n <= 60 ? 0.08 : 0.12; /* 0: 0, 1–48: +0.04, 49–60: +0.08, 61+: +0.12 */
+  const sMetro = metroBonus(metro);
+  const netPenalty = netBlockedOf(c).length * 0.04;
+  const total  = scoreVal((sTemp+sHum+sSun+sPrecip+sHumM+sTempM+sHdi+sPisa+sEpi+sFitw+sGoc+sVat+sInfant+sFert+sGun+sPov)/16 + sBurger + sPapa + sMetro - netPenalty);
+  return {sTemp,sHum,sSun,sPrecip,sHumM,sTempM,sHdi,sPisa,sEpi,sFitw,sGoc,sVat,sInfant,sFert,sGun,sPov,sBurger,sPapa,sMetro,total};
 }
 function fmt1(x){ return (Math.round((+x||0)*10)/10).toFixed(1); }
 function fmt2(x){ return (Math.round((+x||0)*100)/100).toFixed(2); }
@@ -819,6 +908,7 @@ const KEYMAP = [
   [/연평균\s*습도|평균\s*습도|^습도/, "hum"],
   [/일조/, "sun"],
   [/인구/, "pop"],
+  [/광역권\s*범위|^광역권|Metro\s*area|Aire\s*métropolitaine/i, "metroArea"],
   [/HDI/i, "hdi"],
   [/PISA/i, "pisa"],
   [/EF\s*EPI|영어\s*능력/i, "epi"],
@@ -835,9 +925,17 @@ const KEYMAP = [
   [/최대.*외국인|Largest foreign/i, "foreignTop"],
   [/체류\s*외국인|Foreign residents/i, "foreigners"],
   [/도시철도|역\s*수|Metro|Light Rail|Tram/i, "metro"],
+  [/^인터넷\s*자유\s*[-–—]\s*(구글|Google)/i, "netGoogle"],
+  [/^인터넷\s*자유\s*[-–—]\s*(레딧|Reddit)/i, "netReddit"],
+  [/^인터넷\s*자유\s*[-–—]\s*X/i, "netX"],
+  [/^인터넷\s*자유\s*[-–—]\s*(텔레그램|Telegram)/i, "netTelegram"],
+  [/^인터넷\s*자유\s*[-–—]\s*(클로드|Claude)/i, "netClaude"],
+  [/인터넷\s*자유|Internet\s*freedom/i, "internetFree"],
   [/인터넷|Internet/i, "internet"],
   [/영아\s*사망|Infant\s*mortality|Mortalité\s*infantile|Mortalidad\s*infantil/i, "infant"],
   [/출산율|Fertility|Fécondité|Fecundidad/i, "fertility"],
+  [/총기\s*살인|Firearm\s*homicide|枪械|槍械|銃.*殺人|หomicide.*ปืน|อาวุธปืน/i, "gun"],
+  [/극빈층|Extreme\s*poverty|极端贫困|極端貧困|極端貧窮|極貧|skrajn.*ubóstw|extrême pauvreté|extrema pobreza|крайн.*беднос|бедност|あさ.*貧困|Аса кедейлік|ความยากจนขั้นรุนแรง/i, "poverty"],
   [/버거\s*킹|Burger\s*King/i, "burgerKing"],
   [/파파\s*존스|Papa\s*John/i, "papaJohns"],
   [/위도|lat/i, "lat"],
@@ -868,7 +966,11 @@ function parseMarkdown(text){
       let field = null;
       for(const [re,f] of KEYMAP){ if(re.test(key)){ field=f; break; } }
       if(!field) continue;
-      if(field==="country" || field==="tz" || field==="foreignTop" || field==="foreignTop5"){ c[field]=val; }
+      if(NET_FIELD[field]){
+        if(!Array.isArray(c.netBlocked)) c.netBlocked = [];
+        if(/불가|불가능|inaccessible|not\s*accessible|blocked|不可|无法|無法|唔可以|Қолжетімсіз|Недоступно|Niedostępne|no\s*accesible|เข้าถึงไม่ได้|アクセス不可/i.test(val) && c.netBlocked.indexOf(NET_FIELD[field])<0) c.netBlocked.push(NET_FIELD[field]);
+      }
+      else if(field==="country" || field==="tz" || field==="foreignTop" || field==="foreignTop5" || field==="metroArea"){ c[field]=val; }
       else { const n = parseNum(val); if(!isNaN(n)) c[field]=field==="pop" ? parsePop(val,n) : n; }
     }
     /* table-style fallback: | 도시명 | ... | handled by headings above only */
@@ -892,7 +994,7 @@ function enrich(c){
   /* Cities saved before a new field existed take the built-in value. */
   const def = DEFAULT_CITIES.find(d => d.name === c.name);
   if(def){
-    ["metro","foreigners","foreignTop","foreignTopN","foreignTop5","burgerKing","papaJohns"].forEach(f => {
+    ["metro","metroArea","foreigners","foreignTop","foreignTopN","foreignTop5","burgerKing","papaJohns"].forEach(f => {
       if(c[f]==null && def[f]!=null) c[f] = Array.isArray(def[f]) ? def[f].slice() : def[f];
     });
   }
@@ -916,9 +1018,13 @@ function enrich(c){
     if((c.internet==null || isNaN(c.internet)) && cd.internet!=null) c.internet = cd.internet;
     if((c.infant==null || isNaN(c.infant)) && cd.infant!=null) c.infant = cd.infant;
     if((c.fertility==null || isNaN(c.fertility)) && cd.fertility!=null) c.fertility = cd.fertility;
+    if((c.gun==null || isNaN(c.gun)) && cd.gun!=null) c.gun = cd.gun;
+    if((c.poverty==null || isNaN(c.poverty)) && cd.poverty!=null) c.poverty = cd.poverty;
   }
   for(const f of ["temp","hum","sun","pop","hdi","pisa","epi","fitw","goc","vat","precipOver360","humOver72","precipUnder24","humUnder24","tempOver36","tempUnder0"])
     if(c[f]==null || isNaN(c[f])) c[f] = 0;
+  if(Array.isArray(c.netBlocked)) c.netBlocked = netBlockedOf(c);
+  else c.netBlocked = [];
   if(!c.country) c.country = "";
   if(!c.tz) c.tz = "";
 }
@@ -933,6 +1039,7 @@ function toMarkdown(list){
     "- 연평균 습도: " + c.hum + "%",
     "- 연 일조량: " + c.sun + "시간",
     "- 인구 (광역권): " + c.pop + "만명",
+    "- 광역권 범위: " + (c.metroArea||""),
     "- 체류 외국인 수 (전국): " + (c.foreigners||0) + "만명",
     "- 최대 규모 체류 외국인 국적: " + (c.foreignTop||"") + (c.foreignTopN ? " (" + c.foreignTopN + "만명)" : ""),
     "- 5대 체류 외국인 국적: " + ((c.foreignTop5||[]).join(", ")),
@@ -953,6 +1060,13 @@ function toMarkdown(list){
     "- 영하 0도 미만 개월 수: " + c.tempUnder0,
     "- 버거킹 점포 수: " + (c.burgerKing==null ? "" : c.burgerKing),
     "- 파파존스 점포 수: " + (c.papaJohns==null ? "" : c.papaJohns),
+    "- 인터넷 자유 - 구글: " + (netBlockedOf(c).indexOf("google") >= 0 ? "접속 불가능" : "접속 가능"),
+    "- 인터넷 자유 - 레딧: " + (netBlockedOf(c).indexOf("reddit") >= 0 ? "접속 불가능" : "접속 가능"),
+    "- 인터넷 자유 - X (트위터): " + (netBlockedOf(c).indexOf("x") >= 0 ? "접속 불가능" : "접속 가능"),
+    "- 인터넷 자유 - 텔레그램: " + (netBlockedOf(c).indexOf("telegram") >= 0 ? "접속 불가능" : "접속 가능"),
+    "- 인터넷 자유 - 클로드: " + (netBlockedOf(c).indexOf("claude") >= 0 ? "접속 불가능" : "접속 가능"),
+    "- 10만명 당 총기 살인 비율: " + (c.gun==null ? "" : c.gun),
+    "- 극빈층 비율 (World Data Lab): " + (c.poverty==null ? "" : c.poverty + "%"),
     "- 위도: " + (c.lat!=null?c.lat:""),
     "- 경도: " + (c.lon!=null?c.lon:""),
     "- 시간대: " + (c.tz||"")
@@ -1317,8 +1431,8 @@ resetView();
 let selected = null;
 const panel = document.getElementById("panel");
 function row(k,v){ return '<div class="row"><span class="k">'+k+'</span><span class="v">'+v+'</span></div>'; }
-function srow(k,v){
-  const pct = Math.max(0, Math.min(100, v*10));
+function srow(k,v,full){
+  const pct = Math.max(0, Math.min(100, v/(full||10)*100));
   return '<div class="srow"><div class="top"><span class="k">'+k+'</span><span class="v">'+fmt2(v)+'</span></div>'+
          '<div class="bar"><i style="width:'+pct+'%"></i></div></div>';
 }
@@ -1328,7 +1442,7 @@ function openCity(c){
   const s = scoreCity(c);
   document.getElementById("pName").textContent = dispName(c);
   document.getElementById("pCountry").textContent = flagPrefix(c.country) + dispCountry(c);
-  document.getElementById("pTotal").textContent = fmt2(Math.min(10, s.total));
+  document.getElementById("pTotal").textContent = fmt2(s.total);
   document.getElementById("pBasic").innerHTML =
     row(t("country"), esc(flagPrefix(c.country) + dispCountry(c))) +
     (c.metro ? row(t("metroStations"), Number(c.metro).toLocaleString(LOCALE[lang]||undefined) + t("station")) : "") +
@@ -1358,13 +1472,21 @@ function openCity(c){
     row(t("tempUnder0"), c.tempUnder0 + t("month")) +
     '<div class="divider"></div>' +
     (c.burgerKing!=null && !isNaN(c.burgerKing) ? row(t("burgerKing"), c.burgerKing) : "") +
-    (c.papaJohns!=null && !isNaN(c.papaJohns) ? row(t("papaJohns"), c.papaJohns) : "");
+    (c.papaJohns!=null && !isNaN(c.papaJohns) ? row(t("papaJohns"), c.papaJohns) : "") +
+    '<div class="divider"></div>' +
+    (()=>{ const nb = netBlockedOf(c); return NET_SERVICES.map(k => row(t(NET_LABEL[k]), t(nb.indexOf(k) >= 0 ? "netBlocked" : "netOk"))).join(""); })() +
+    '<div class="divider"></div>' +
+    (c.gun!=null && !isNaN(c.gun) ? row(t("gun"), (+c.gun).toFixed(1)) : "") +
+    (c.poverty!=null && !isNaN(c.poverty) ? row(t("poverty"), (+c.poverty).toFixed(1) + t("pct")) : "");
+  const maEl = document.getElementById("metroArea");
+  maEl.textContent = c.metroArea ? t("metroArea") + ": " + c.metroArea : "";
+  maEl.style.display = c.metroArea ? "" : "none";
   document.getElementById("pScores").innerHTML =
     srow(t("sTemp"), s.sTemp) + srow(t("sHum"), s.sHum) + srow(t("sSun"), s.sSun) +
     srow(t("sPrecip"), s.sPrecip) + srow(t("sHumM"), s.sHumM) + srow(t("sTempM"), s.sTempM) +
     srow(t("sHdi"), s.sHdi) + srow(t("sPisa"), s.sPisa) + srow(t("sEpi"), s.sEpi) + srow(t("sFitw"), s.sFitw) + srow(t("sGoc"), s.sGoc) + srow(t("sVat"), s.sVat) +
-    srow(t("sInfant"), s.sInfant) + srow(t("sFert"), s.sFert) +
-    srow(t("sBurger"), s.sBurger) + srow(t("sPapa"), s.sPapa);
+    srow(t("sInfant"), s.sInfant) + srow(t("sFert"), s.sFert) + srow(t("sGun"), s.sGun) + srow(t("sPov"), s.sPov) +
+    srow(t("sBurger"), s.sBurger, 0.12) + srow(t("sPapa"), s.sPapa, 0.12) + srow(t("sMetro"), s.sMetro, 0.12);
   document.getElementById("monthsNote").textContent = t("monthsNote");
   panel.classList.add("open");
   renderPins();
